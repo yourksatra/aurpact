@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+  leads    Lead[]
+
+  @@map("workspaces")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  sku            String
+  name           String
+  description    String
+  basePrice      Int
+  minPrice       Int
+  maxDiscountPct Int      @default(0)
+  currency       String   @default("IDR")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId String
+  dealOffers  DealOffer[]
+
+  @@unique([workspaceId, sku])
+  @@map("products")
+}
+
+model Lead {
+  id         String   @id @default(cuid())
+  name       String
+  contact    String
+  channel    String   @default("mock")
+  stage      String   @default("intro")
+  pipeline   String   @default("new")
+  needsReply Boolean  @default(false)
+  lastIntent String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  workspace   Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspaceId String
+  messages    ConversationMessage[]
+  drafts      OutboundDraft[]
+  offers      DealOffer[]
+
+  @@index([workspaceId, pipeline])
+  @@map("leads")
+}
+
+model ConversationMessage {
+  id        String   @id @default(cuid())
+  direction String   // inbound | outbound
+  body      String
+  intent    String?
+  stage     String?
+  createdAt DateTime @default(now())
+
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String
+
+  @@index([leadId, createdAt])
+  @@map("conversation_messages")
+}
+
+model OutboundDraft {
+  id           String    @id @default(cuid())
+  body         String
+  aiBody       String?
+  stage        String
+  status       String    @default("draft") // draft | approved | sent | rejected
+  requiresHitl Boolean   @default(true)
+  approvedAt   DateTime?
+  sentAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId String
+
+  @@index([leadId, status])
+  @@map("outbound_drafts")
+}
+
+model DealOffer {
+  id           String   @id @default(cuid())
+  offeredPrice Int
+  discountPct  Int      @default(0)
+  paymentUrl   String?
+  status       String   @default("pending") // pending | approved | paid | expired
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  lead      Lead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  leadId    String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productId String
+
+  @@map("deal_offers")
+}

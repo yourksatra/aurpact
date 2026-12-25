@@ -30,12 +30,11 @@ export function WorkspaceCta({
     >
       <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
         <div className="lg:col-span-6">
-          <h2 id="mulai-heading" data-reveal="" className="type-cta text-white">
+          <h2 id="mulai-heading" className="type-cta settle text-white">
             <span className="block">Mulai dengan</span>
             <span className="block">satu workspace.</span>
           </h2>
           <p
-            data-reveal=""
             className="type-body mt-5 max-w-[44ch] text-[#EFF6FF]"
           >
             Tetapkan nama workspace operasional Anda, lalu uji alur negosiasi dan
@@ -44,8 +43,7 @@ export function WorkspaceCta({
         </div>
 
         <div
-          data-reveal=""
-          className="lg:col-span-6 lg:flex lg:justify-end"
+          className="settle lg:col-span-6 lg:flex lg:justify-end"
         >
           <form
             data-ui="workspace-create"

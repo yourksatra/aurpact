@@ -180,13 +180,11 @@ export function PinnedSimulator({
         <div className="order-1 lg:order-2 lg:col-span-6">
           <h2
             id="simulator-heading"
-            data-reveal=""
-            className="type-head text-[#09090B]"
+            className="type-head settle text-[#09090B]"
           >
             Kendali di kode.
           </h2>
           <p
-            data-reveal=""
             className="type-body mt-4 max-w-[48ch] text-[#3F3F46]"
           >
             Ubah balasan calon klien dan batas diskon; output di samping
@@ -194,7 +192,7 @@ export function PinnedSimulator({
           </p>
 
           <div className="mt-9 space-y-9">
-            <div data-reveal="">
+            <div>
               <h3 className="type-sub text-[#09090B]">
                 Pesan prospek langsung diuji.
               </h3>
@@ -231,7 +229,7 @@ export function PinnedSimulator({
               />
             </div>
 
-            <div data-reveal="">
+            <div>
               <h3 className="type-sub text-[#09090B]">
                 Batas diskon dikunci database.
               </h3>
@@ -269,7 +267,7 @@ export function PinnedSimulator({
               </div>
             </div>
 
-            <div data-reveal="">
+            <div>
               <h3 className="type-sub text-[#09090B]">
                 Tahap negosiasi sadar konteks.
               </h3>
@@ -299,7 +297,7 @@ export function PinnedSimulator({
               </div>
             </div>
 
-            <div data-reveal="">
+            <div>
               <h3 className="type-sub text-[#09090B]">
                 Satu gerbang persetujuan owner.
               </h3>

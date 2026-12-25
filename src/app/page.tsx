@@ -1,12 +1,11 @@
 import { AurpactMark } from "@/components/AurpactMark";
-import { DashboardPreview, DealStateStrip } from "@/components/DashboardPreview";
-import { LandingMotion } from "@/components/LandingMotion";
+import { HeroOutboxFragment } from "@/components/HeroOutboxFragment";
+import { DealStateStrip } from "@/components/DealStateStrip";
 import { InteractiveSectionSync } from "@/components/InteractiveSectionSync";
 import { ShowcaseSection } from "@/components/ShowcaseSection";
 import { FaqIndex } from "@/components/FaqIndex";
 
 const NAV_LINKS = [
-  { href: "#tampilan", label: "Tampilan" },
   { href: "#alur", label: "Alur" },
   { href: "#simulator", label: "Simulator" },
   { href: "#fondasi", label: "Fondasi" },
@@ -14,9 +13,9 @@ const NAV_LINKS = [
 ] as const;
 
 const HERO_FACTS = [
-  { value: "4", label: "tahap deal" },
-  { value: "14", label: "draf di Outbox" },
-  { value: "3", label: "kanal aktif" },
+  { value: "4", label: "tahap alur deal" },
+  { value: "15%", label: "batas diskon" },
+  { value: "2", label: "adapter mock" },
 ] as const;
 
 const FLOW_STEPS = [
@@ -38,12 +37,11 @@ const FLOW_STEPS = [
   {
     name: "Tutup",
     body: "Penawaran dan tautan bayar menunggu persetujuan owner di Approval Outbox, lalu dikirim lewat adapter kanal.",
-    state: "Draf 14 menunggu · owner approve",
+    state: "Outbox pending · owner approve",
   },
 ] as const;
 
 const FOOTER_LINKS = [
-  { href: "#tampilan", label: "Tampilan operasional" },
   { href: "#alur", label: "Empat tahap deal" },
   { href: "#simulator", label: "Simulator guardrail" },
   { href: "#fondasi", label: "Fondasi merek" },
@@ -53,8 +51,6 @@ const FOOTER_LINKS = [
 export default function HomePage() {
   return (
     <div className="min-h-[100svh] bg-[#FAFAFA] text-[#09090B]">
-      <LandingMotion />
-
       {/* Plain header */}
       <header className="flex items-center justify-between gap-4 px-6 pt-6 md:px-10 md:pt-7">
         <a
@@ -112,20 +108,20 @@ export default function HomePage() {
       </nav>
 
       <main id="atas">
-        {/* Hero: plain statement upper-left, three operating facts right */}
-        <section className="px-6 pt-10 pb-10 md:px-10 md:pt-16 md:pb-12">
-          <div className="grid gap-9 lg:grid-cols-12 lg:items-end lg:gap-10">
-            <div className="lg:col-span-8">
-              <h1 className="type-display text-[#09090B]">
+        {/* Hero: statement left, focused HITL Outbox preview right */}
+        <section className="px-6 pt-10 pb-14 md:px-10 md:pt-16 md:pb-20">
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div className="lg:col-span-6">
+              <h1 className="type-display settle text-[#09090B]">
                 <span className="block">AI jualan dalam</span>
                 <span className="block">kendali Anda.</span>
               </h1>
-              <p className="type-body mt-6 max-w-[46ch] text-[#3F3F46]">
+              <p className="type-body settle mt-6 max-w-[46ch] text-[#3F3F46]">
                 Aurpact mengubah prospek masuk menjadi kesepakatan terverifikasi:
                 negosiasi sadar tahap, guardrail harga di database, dan
                 persetujuan owner di Outbox.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <div className="settle mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
                 <a
                   href="#simulator"
                   className="btn-press inline-flex h-12 items-center justify-center rounded-lg bg-[#2563EB] px-5 text-[15px] font-medium text-white hover:bg-[#1D4ED8]"
@@ -133,57 +129,30 @@ export default function HomePage() {
                   Uji simulator guardrail
                 </a>
                 <a
-                  href="#tampilan"
+                  href="#alur"
                   className="text-[15px] font-medium text-[#09090B] underline decoration-[#A1A1AA] underline-offset-4 transition-colors hover:decoration-[#09090B]"
                 >
-                  Lihat dashboard di bawah
+                  Lihat empat tahap deal
                 </a>
               </div>
+
+              <dl className="settle mt-10 flex flex-wrap items-start gap-8 sm:gap-12">
+                {HERO_FACTS.map((fact) => (
+                  <div key={fact.label} className="flex flex-col">
+                    <dt className="type-micro order-2 mt-1.5 text-[#52525B]">
+                      {fact.label}
+                    </dt>
+                    <dd className="type-stat order-1 text-[#09090B]">
+                      {fact.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
-            <dl className="flex flex-wrap items-start justify-between gap-5 sm:gap-8 lg:col-span-4 lg:justify-end lg:gap-10">
-              {HERO_FACTS.map((fact) => (
-                <div key={fact.label} data-reveal="" className="flex flex-col">
-                  <dt className="type-micro order-2 mt-1.5 text-[#52525B]">
-                    {fact.label}
-                  </dt>
-                  <dd className="type-stat order-1 text-[#09090B]">
-                    {fact.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* Dashboard fragment */}
-        <section
-          id="tampilan"
-          aria-labelledby="tampilan-heading"
-          className="px-6 pt-6 pb-16 md:px-10 md:pt-8 md:pb-24"
-        >
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-            <h2
-              id="tampilan-heading"
-              data-reveal=""
-              className="type-head text-[#09090B]"
-            >
-              <span className="block">Satu layar untuk</span>
-              <span className="block">semua deal.</span>
-            </h2>
-            <p
-              data-reveal=""
-              className="type-body max-w-[46ch] text-[#3F3F46] lg:pb-1 lg:text-right"
-            >
-              Pipeline, Approval Outbox, konversi per produk, dan aktivitas
-              terbaru duduk di kanvas yang sama. Semua kontrol di bawah ini
-              bekerja: jeda Autopilot, jalankan batch, tinjau draf, setujui,
-              atau tolak.
-            </p>
-          </div>
-
-          <div data-reveal="" className="mt-8 md:mt-10">
-            <DashboardPreview />
+            <div className="settle lg:col-span-6 lg:pt-2">
+              <HeroOutboxFragment />
+            </div>
           </div>
         </section>
 
@@ -196,13 +165,11 @@ export default function HomePage() {
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2
               id="alur-heading"
-              data-reveal=""
-              className="type-head text-[#09090B] lg:col-span-6"
+              className="type-head settle text-[#09090B] lg:col-span-6"
             >
               Empat tahap deal.
             </h2>
             <p
-              data-reveal=""
               className="type-body max-w-[48ch] text-[#3F3F46] lg:col-span-6 lg:col-start-7 lg:justify-self-end lg:pb-1 lg:text-right"
             >
               Setiap prospek melewati urutan yang sama. Tidak ada diskon atau
@@ -215,8 +182,7 @@ export default function HomePage() {
             {FLOW_STEPS.map((step) => (
               <div
                 key={step.name}
-                data-reveal=""
-                className="flex h-full flex-col"
+                className="settle flex h-full flex-col"
               >
                 <h3 className="type-sub text-[#09090B]">{step.name}</h3>
                 <p className="type-body mt-2.5 text-[#3F3F46]">{step.body}</p>
@@ -227,7 +193,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          <div data-reveal="" className="mt-10 md:mt-12">
+          <div className="settle mt-10 md:mt-12">
             <DealStateStrip />
           </div>
         </section>

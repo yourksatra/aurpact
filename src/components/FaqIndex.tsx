@@ -38,8 +38,7 @@ export function FaqIndex() {
         <div className="lg:col-span-5">
           <h2
             id="faq-heading"
-            data-reveal=""
-            className="type-head text-[#09090B]"
+            className="type-head settle text-[#09090B]"
           >
             Pertanyaan umum.
           </h2>
@@ -48,7 +47,7 @@ export function FaqIndex() {
             {FAQS.map((item, idx) => {
               const selected = idx === active;
               return (
-                <li key={item.q} data-reveal="">
+                <li key={item.q}>
                   <button
                     type="button"
                     onClick={() => setActive(idx)}

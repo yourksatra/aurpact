@@ -15,15 +15,13 @@ export function ShowcaseSection() {
       <div className="grid gap-6 md:grid-cols-12 md:items-end">
         <h2
           id="fondasi-heading"
-          data-reveal=""
-          className="type-head md:col-span-5"
+          className="type-head settle md:col-span-5"
         >
           Fondasi merek
           <br />
           &amp; arsitektur.
         </h2>
         <p
-          data-reveal=""
           className="type-body max-w-[54ch] text-[#D4D4D8] md:col-span-6 md:col-start-7"
         >
           Palet resmi dan lockup Pacta by Auren lahir dari satu sistem warna
@@ -33,14 +31,12 @@ export function ShowcaseSection() {
       </div>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start">
-        <figure data-reveal="" className="lg:col-span-7">
+        <figure className="settle lg:col-span-7">
           <img
             src="/brand/color-plate-1408.jpg"
             alt="Pelat warna resmi Aurpact: Obsidian, Cobalt, Blue, Emerald, Amber, Rose, dan skala netral Zinc serta Slate"
             width={1408}
             height={1056}
-            loading="lazy"
-            decoding="async"
             className="block h-auto w-full rounded-xl bg-[#18181B] object-cover"
           />
           <figcaption className="type-small mt-3 max-w-[62ch] text-[#D4D4D8]">
@@ -49,7 +45,7 @@ export function ShowcaseSection() {
           </figcaption>
         </figure>
 
-        <div data-reveal="" className="lg:col-span-5">
+        <div className="lg:col-span-5">
           <div className="grid grid-cols-2 gap-4 sm:gap-5">
             <figure>
               <img
@@ -57,9 +53,7 @@ export function ShowcaseSection() {
                 alt="Lockup Aurpact Pacta by Auren dengan ikon Cobalt di atas latar gelap"
                 width={720}
                 height={720}
-                loading="lazy"
-                decoding="async"
-                className="block aspect-square h-auto w-full rounded-xl object-cover"
+                        className="block aspect-square h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="type-micro mt-2.5 text-[#A1A1AA]">
                 Lockup Cobalt · kanal digital
@@ -72,9 +66,7 @@ export function ShowcaseSection() {
                 alt="Lockup Aurpact Pacta by Auren versi Obsidian untuk mode gelap"
                 width={720}
                 height={720}
-                loading="lazy"
-                decoding="async"
-                className="block aspect-square h-auto w-full rounded-xl object-cover"
+                        className="block aspect-square h-auto w-full rounded-xl object-cover"
               />
               <figcaption className="type-micro mt-2.5 text-[#A1A1AA]">
                 Lockup Obsidian · mode gelap

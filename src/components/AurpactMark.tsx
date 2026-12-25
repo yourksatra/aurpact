@@ -1,41 +1,20 @@
 export function AurpactMark({
-  variant = "dark",
-  size = 28,
+  size = 36,
+  alt = "",
+  className = "",
 }: {
-  variant?: "dark" | "accent" | "light";
   size?: number;
+  alt?: string;
+  className?: string;
 }) {
-  const stroke =
-    variant === "light"
-      ? "#FFFFFF"
-      : variant === "accent"
-        ? "#2563EB"
-        : "#09090B";
-
   return (
-    <svg
+    <img
+      src="/brand/icon-acsent-160.jpg"
+      alt={alt}
       width={size}
       height={size}
-      viewBox="0 0 64 64"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect
-        x="22"
-        y="12"
-        width="14"
-        height="40"
-        rx="7"
-        transform="rotate(28 29 32)"
-        fill={stroke}
-      />
-      <circle
-        cx="45"
-        cy="43"
-        r="9"
-        stroke={stroke}
-        strokeWidth="4.5"
-      />
-    </svg>
+      className={`shrink-0 rounded-lg object-cover ${className}`}
+      style={{ width: size, height: size }}
+    />
   );
 }

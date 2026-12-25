@@ -1,56 +1,53 @@
 import { AurpactMark } from "@/components/AurpactMark";
-import { HeroOutboxFragment } from "@/components/HeroOutboxFragment";
+import { DashboardPreview, DealStateStrip } from "@/components/DashboardPreview";
 import { LandingMotion } from "@/components/LandingMotion";
 import { InteractiveSectionSync } from "@/components/InteractiveSectionSync";
 import { ShowcaseSection } from "@/components/ShowcaseSection";
 import { FaqIndex } from "@/components/FaqIndex";
 
+const NAV_LINKS = [
+  { href: "#tampilan", label: "Tampilan" },
+  { href: "#alur", label: "Alur" },
+  { href: "#simulator", label: "Simulator" },
+  { href: "#fondasi", label: "Fondasi" },
+  { href: "#faq", label: "FAQ" },
+] as const;
+
+const HERO_FACTS = [
+  { value: "4", label: "tahap deal" },
+  { value: "14", label: "draf di Outbox" },
+  { value: "3", label: "kanal aktif" },
+] as const;
+
 const FLOW_STEPS = [
   {
-    marker: "Masuk",
-    title: "Prospek menemukan kanal Anda.",
-    description:
-      "Pesan pertama tercatat di percakapan beserta nomor, sumber, dan sinyal niat yang bisa dibaca sistem.",
-    cardTitle: "Lead Baru · CV Maju",
-    status: "Masuk antrean",
-    bgClass: "bg-white",
-    textClass: "text-[#09090B]",
-    mutedClass: "text-[#3F3F46]",
+    name: "Masuk",
+    body: "Pesan pertama dari WhatsApp, email, atau Instagram tercatat sebagai percakapan dengan sumber dan sinyal niat.",
+    state: "Lead tercatat · CV Maju Bersama",
   },
   {
-    marker: "Kualifikasi",
-    title: "Otak dealing membaca tahap.",
-    description:
-      "Aturan deterministik mengklasifikasi balasan lebih dulu, lalu state machine memajukan negosiasi satu langkah terukur.",
-    cardTitle: "Tahap · Qualify",
-    status: "Konteks terbaca",
-    bgClass: "bg-[#F1F5F9]",
-    textClass: "text-[#09090B]",
-    mutedClass: "text-[#3F3F46]",
+    name: "Kualifikasi",
+    body: "Aturan deterministik membaca niat lalu memajukan state machine percakapan satu tahap pada setiap balasan.",
+    state: "Qualify → Solution · niat: price",
   },
   {
-    marker: "Guardrail",
-    title: "Harga dan diskon dikunci database.",
-    description:
-      "Setiap penawaran diskon diverifikasi terhadap harga dasar, batas minimum, dan persentase maksimal sebelum lolos ke draf.",
-    cardTitle: "Cek · Growth Plan",
-    status: "Diskon 15% · Lolos",
-    bgClass: "bg-[#DBEAFE]",
-    textClass: "text-[#09090B]",
-    mutedClass: "text-[#1E3A8A]",
+    name: "Guardrail",
+    body: "Harga dasar, harga lantai, dan batas diskon dicek ke katalog PostgreSQL sebelum draf boleh dibuat.",
+    state: "Diskon 20% ditolak · batas 15%",
   },
   {
-    marker: "Tutup",
-    title: "Owner menyetujui kesepakatan.",
-    description:
-      "Draf terverifikasi menunggu approve owner di Outbox, lalu adapter kanal mengirim pesan dan link pembayaran.",
-    cardTitle: "Deal Won · Rp 2.125.000",
-    status: "Approved & Won",
-    bgClass: "bg-[#09090B]",
-    textClass: "text-white",
-    mutedClass: "text-[#D4D4D8]",
-    cardUiStyle: { backgroundColor: "#18181B", borderColor: "#3F3F46", color: "#FFFFFF" },
+    name: "Tutup",
+    body: "Penawaran dan tautan bayar menunggu persetujuan owner di Approval Outbox, lalu dikirim lewat adapter kanal.",
+    state: "Draf 14 menunggu · owner approve",
   },
+] as const;
+
+const FOOTER_LINKS = [
+  { href: "#tampilan", label: "Tampilan operasional" },
+  { href: "#alur", label: "Empat tahap deal" },
+  { href: "#simulator", label: "Simulator guardrail" },
+  { href: "#fondasi", label: "Fondasi merek" },
+  { href: "#faq", label: "Pertanyaan umum" },
 ] as const;
 
 export default function HomePage() {
@@ -58,253 +55,257 @@ export default function HomePage() {
     <div className="min-h-[100svh] bg-[#FAFAFA] text-[#09090B]">
       <LandingMotion />
 
-      {/* Plain navigation */}
-      <header className="flex items-center justify-between px-6 pt-7 md:px-10">
+      {/* Plain header */}
+      <header className="flex items-center justify-between gap-4 px-6 pt-6 md:px-10 md:pt-7">
         <a
           href="#atas"
-          className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.02em] text-[#09090B]"
+          className="flex items-center gap-2.5 text-[#09090B]"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#09090B]">
-            <AurpactMark variant="light" size={20} />
+          <AurpactMark size={36} alt="" />
+          <span className="flex flex-col leading-none">
+            <span className="text-[17px] font-semibold tracking-[-0.02em]">
+              Aurpact
+            </span>
+            <span className="mt-1 text-[13px] text-[#52525B]">
+              Pacta by Auren
+            </span>
           </span>
-          <span>Aurpact</span>
         </a>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
-          <a
-            href="#alur"
-            className="text-[15px] text-[#3F3F46] transition-colors hover:text-[#09090B]"
-          >
-            Alur
-          </a>
-          <a
-            href="#simulator"
-            className="text-[15px] text-[#3F3F46] transition-colors hover:text-[#09090B]"
-          >
-            Simulator
-          </a>
-          <a
-            href="#tampilan"
-            className="text-[15px] text-[#3F3F46] transition-colors hover:text-[#09090B]"
-          >
-            Tampilan
-          </a>
-          <a
-            href="#faq"
-            className="text-[15px] text-[#3F3F46] transition-colors hover:text-[#09090B]"
-          >
-            FAQ
-          </a>
+        <nav
+          aria-label="Navigasi utama"
+          className="hidden items-center gap-7 lg:flex"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-[15px] text-[#3F3F46] transition-colors hover:text-[#09090B]"
+            >
+              {link.label}
+            </a>
+          ))}
         </nav>
 
         <a
-          href="#mulai"
-          className="btn-press rounded-md bg-[#09090B] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-[#18181B]"
+          href="#simulator"
+          className="btn-press inline-flex h-11 shrink-0 items-center rounded-lg bg-[#2563EB] px-4 text-[15px] font-medium text-white hover:bg-[#1D4ED8]"
         >
-          Coba simulasi
+          Coba simulator
         </a>
       </header>
 
-      {/* Hero: Upper-left statement + Cobalt shaped stage */}
-      <main id="atas">
-        <section className="relative overflow-hidden pb-16 md:min-h-[90svh] md:pb-0">
-          <div className="px-6 md:px-10">
-            <div className="relative z-10 max-w-[660px] pt-14 md:pt-20">
-              <h1 className="text-[clamp(3rem,5.2vw,4.75rem)] font-semibold leading-[1.0] tracking-[-0.035em] text-[#09090B]">
-                AI jualan dalam
-                <br />
-                kendali Anda.
-              </h1>
-              <p className="mt-6 max-w-[42ch] text-[17px] leading-[1.5] text-[#09090B] md:text-[18px]">
-                Aurpact mengubah prospek masuk menjadi kesepakatan terverifikasi: negosiasi sadar tahap, guardrail harga di database, dan persetujuan owner di Outbox.
-              </p>
-              <a
-                href="#simulator"
-                className="btn-press mt-7 inline-flex items-center rounded-md bg-[#09090B] px-5 py-3 text-[15px] font-medium text-white hover:bg-[#18181B]"
-              >
-                Uji simulator
-              </a>
-            </div>
-          </div>
+      {/* Mobile / tablet navigation row */}
+      <nav
+        aria-label="Navigasi bagian"
+        className="mt-4 flex flex-wrap gap-x-5 gap-y-1 px-6 text-[13px] text-[#3F3F46] md:px-10 lg:hidden"
+      >
+        {NAV_LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            className="py-0.5 transition-colors hover:text-[#09090B]"
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
 
-          {/* Flat Cobalt stage bleeding off right & bottom edges */}
-          <div className="mt-12 md:absolute md:bottom-0 md:right-0 md:top-[42%] md:mt-0 md:w-[66%]">
-            <div className="hero-stage-cut flex min-h-[440px] items-start justify-start bg-[#2563EB] pb-16 pl-6 pr-6 pt-14 md:min-h-full md:pl-14 md:pr-10 md:pt-14">
-              <div className="shutter-frame w-full max-w-[620px] rounded-xl">
-                <HeroOutboxFragment />
+      <main id="atas">
+        {/* Hero: plain statement upper-left, three operating facts right */}
+        <section className="px-6 pt-10 pb-10 md:px-10 md:pt-16 md:pb-12">
+          <div className="grid gap-9 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <div className="lg:col-span-8">
+              <h1 className="type-display text-[#09090B]">
+                <span className="block">AI jualan dalam</span>
+                <span className="block">kendali Anda.</span>
+              </h1>
+              <p className="type-body mt-6 max-w-[46ch] text-[#3F3F46]">
+                Aurpact mengubah prospek masuk menjadi kesepakatan terverifikasi:
+                negosiasi sadar tahap, guardrail harga di database, dan
+                persetujuan owner di Outbox.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a
+                  href="#simulator"
+                  className="btn-press inline-flex h-12 items-center justify-center rounded-lg bg-[#2563EB] px-5 text-[15px] font-medium text-white hover:bg-[#1D4ED8]"
+                >
+                  Uji simulator guardrail
+                </a>
+                <a
+                  href="#tampilan"
+                  className="text-[15px] font-medium text-[#09090B] underline decoration-[#A1A1AA] underline-offset-4 transition-colors hover:decoration-[#09090B]"
+                >
+                  Lihat dashboard di bawah
+                </a>
               </div>
             </div>
+
+            <dl className="flex flex-wrap items-start justify-between gap-5 sm:gap-8 lg:col-span-4 lg:justify-end lg:gap-10">
+              {HERO_FACTS.map((fact) => (
+                <div key={fact.label} data-reveal="" className="flex flex-col">
+                  <dt className="type-micro order-2 mt-1.5 text-[#52525B]">
+                    {fact.label}
+                  </dt>
+                  <dd className="type-stat order-1 text-[#09090B]">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* Section 1: how-it-works — Four flat fields, same card advancing */}
-        <section id="alur" aria-labelledby="alur-heading" className="bg-[#FAFAFA]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {FLOW_STEPS.map((step, i) => (
-              <article
-                key={step.marker}
+        {/* Dashboard fragment */}
+        <section
+          id="tampilan"
+          aria-labelledby="tampilan-heading"
+          className="px-6 pt-6 pb-16 md:px-10 md:pt-8 md:pb-24"
+        >
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+            <h2
+              id="tampilan-heading"
+              data-reveal=""
+              className="type-head text-[#09090B]"
+            >
+              <span className="block">Satu layar untuk</span>
+              <span className="block">semua deal.</span>
+            </h2>
+            <p
+              data-reveal=""
+              className="type-body max-w-[46ch] text-[#3F3F46] lg:pb-1 lg:text-right"
+            >
+              Pipeline, Approval Outbox, konversi per produk, dan aktivitas
+              terbaru duduk di kanvas yang sama. Semua kontrol di bawah ini
+              bekerja: jeda Autopilot, jalankan batch, tinjau draf, setujui,
+              atau tolak.
+            </p>
+          </div>
+
+          <div data-reveal="" className="mt-8 md:mt-10">
+            <DashboardPreview />
+          </div>
+        </section>
+
+        {/* How it works: four plain columns + one live deal strip */}
+        <section
+          id="alur"
+          aria-labelledby="alur-heading"
+          className="px-6 py-16 md:px-10 md:py-24"
+        >
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <h2
+              id="alur-heading"
+              data-reveal=""
+              className="type-head text-[#09090B] lg:col-span-6"
+            >
+              Empat tahap deal.
+            </h2>
+            <p
+              data-reveal=""
+              className="type-body max-w-[48ch] text-[#3F3F46] lg:col-span-6 lg:col-start-7 lg:justify-self-end lg:pb-1 lg:text-right"
+            >
+              Setiap prospek melewati urutan yang sama. Tidak ada diskon atau
+              tautan bayar yang keluar sebelum guardrail dan owner memberi
+              izin.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
+            {FLOW_STEPS.map((step) => (
+              <div
+                key={step.name}
                 data-reveal=""
-                className={`card-lift relative flex min-h-[50svh] flex-col justify-between px-6 py-10 md:px-10 lg:min-h-[82svh] lg:px-8 lg:py-12 xl:px-10 ${step.bgClass}`}
+                className="flex h-full flex-col"
               >
-                <div className="max-w-[260px]">
-                  {i === 0 && (
-                    <h2
-                      id="alur-heading"
-                      className={`mb-5 text-[22px] font-semibold leading-tight tracking-[-0.02em] ${step.textClass}`}
-                    >
-                      Empat tahap deal
-                    </h2>
-                  )}
-                  <p
-                    className={`text-[22px] font-semibold leading-[1.2] tracking-[-0.02em] ${step.textClass}`}
-                  >
-                    <span className="block">{step.marker}.</span>
-                    {step.title}
-                  </p>
-                </div>
-
-                <div className="mt-10 lg:mt-0">
-                  <div
-                    data-ui={`flow-card-${i}`}
-                    {...("cardUiStyle" in step ? { style: step.cardUiStyle } : {})}
-                    className="w-full max-w-[260px] p-4"
-                  >
-                    <p
-                      className="text-[14px] font-medium"
-                      style={{ color: i === 3 ? "#A1A1AA" : "#52525B" }}
-                    >
-                      {step.status}
-                    </p>
-                    <p
-                      className="mt-1 text-[17px] font-semibold"
-                      style={{ color: i === 3 ? "#FFFFFF" : "#09090B" }}
-                    >
-                      {step.cardTitle}
-                    </p>
-                  </div>
-                </div>
-
-                <p
-                  className={`mt-6 max-w-[32ch] text-[17px] leading-[1.5] ${step.mutedClass}`}
-                >
-                  {step.description}
+                <h3 className="type-sub text-[#09090B]">{step.name}</h3>
+                <p className="type-body mt-2.5 text-[#3F3F46]">{step.body}</p>
+                <p className="type-small mt-auto pt-3 font-medium text-[#18181B]">
+                  {step.state}
                 </p>
-              </article>
+              </div>
             ))}
           </div>
+
+          <div data-reveal="" className="mt-10 md:mt-12">
+            <DealStateStrip />
+          </div>
         </section>
 
-        {/* Simulator -> Dark Showcase -> FAQ -> Cobalt Workspace CTA */}
+        {/* Simulator, dark brand band, FAQ, cobalt workspace CTA */}
         <InteractiveSectionSync>
           <ShowcaseSection />
           <FaqIndex />
         </InteractiveSectionSync>
       </main>
 
-      {/* Footer of tiles */}
-      <footer aria-label="Footer Aurpact" className="bg-[#FAFAFA] px-6 py-4 md:px-10 md:py-6">
-        <div className="space-y-2">
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
-            <div
-              data-reveal=""
-              className="rounded-lg bg-[#F1F5F9] p-6 md:col-span-4 md:flex md:min-h-[210px] md:flex-col md:justify-between"
-            >
-              <p className="max-w-[28ch] text-[22px] font-medium leading-snug text-[#09090B]">
-                Pacta by Auren. Perjanjian antara tim penjualan manusia dan agen AI yang terukur.
-              </p>
-              <p className="mt-6 text-[14px] text-[#52525B]">
-                Clean-Room TypeScript · Phase 0 menuju Phase 4
-              </p>
-            </div>
+      {/* Clean footer on a quiet slate field */}
+      <footer
+        aria-label="Footer Aurpact"
+        className="bg-[#F1F5F9] px-6 py-12 md:px-10 md:py-16"
+      >
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-5">
+            <a href="#atas" className="inline-flex items-center gap-2.5">
+              <AurpactMark size={36} alt="" />
+              <span className="text-[17px] font-semibold tracking-[-0.02em] text-[#09090B]">
+                Aurpact
+              </span>
+            </a>
+            <p className="type-body mt-4 max-w-[34ch] text-[#09090B]">
+              Pacta by Auren. Perjanjian antara tim penjualan manusia dan agen
+              AI yang terukur.
+            </p>
+          </div>
 
-            <div data-reveal="" className="rounded-lg bg-white p-6 md:col-span-3">
-              <p className="text-[14px] font-medium text-[#52525B]">Navigasi</p>
-              <ul className="mt-4 space-y-2.5 text-[17px] text-[#09090B]">
-                <li>
-                  <a href="#alur" className="hover:text-[#2563EB]">
-                    Alur empat tahap
+          <div className="lg:col-span-3">
+            <p className="type-small font-medium text-[#09090B]">
+              Bagian halaman
+            </p>
+            <ul className="type-small mt-3 space-y-2 text-[#3F3F46]">
+              {FOOTER_LINKS.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    className="transition-colors hover:text-[#09090B]"
+                  >
+                    {link.label}
                   </a>
                 </li>
-                <li>
-                  <a href="#simulator" className="hover:text-[#2563EB]">
-                    Simulator guardrail
-                  </a>
-                </li>
-                <li>
-                  <a href="#tampilan" className="hover:text-[#2563EB]">
-                    Tampilan operasional
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-[#2563EB]">
-                    Pertanyaan umum
-                  </a>
-                </li>
-              </ul>
-            </div>
+              ))}
+            </ul>
+          </div>
 
-            <div data-reveal="" className="rounded-lg bg-white p-6 md:col-span-2">
-              <p className="text-[14px] font-medium text-[#52525B]">Operasional</p>
-              <p className="mt-4 text-[17px] font-medium text-[#09090B]">
-                Aurenco Internal
-              </p>
-              <p className="mt-1 text-[15px] text-[#3F3F46]">
-                Multi-tenant SaaS
-              </p>
-            </div>
-
-            <div
-              data-reveal=""
-              className="flex flex-col justify-between rounded-lg bg-[#09090B] p-6 text-white md:col-span-3"
-            >
-              <p className="text-[14px] text-[#A1A1AA]">Repo Pengembangan</p>
+          <div className="lg:col-span-4">
+            <p className="type-small font-medium text-[#09090B]">Operasional</p>
+            <p className="type-small mt-3 text-[#3F3F46]">
+              Aurenco Internal · Phase 0
+            </p>
+            <p className="type-small mt-2 text-[#3F3F46]">
+              Repositori:{" "}
               <a
                 href="https://github.com/yourksatra/aurpact"
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 break-words text-[17px] font-medium text-white hover:text-[#60A5FA]"
+                className="font-medium break-words text-[#2563EB] underline decoration-[#93C5FD] underline-offset-4 transition-colors hover:decoration-[#2563EB]"
               >
                 github.com/yourksatra/aurpact
               </a>
-            </div>
+            </p>
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-12">
-            <div
-              data-reveal=""
-              className="flex min-h-[160px] items-center justify-center rounded-lg bg-[#09090B] px-6 py-10 md:col-span-8 md:min-h-[220px]"
-            >
-              <span className="text-[clamp(2.5rem,8vw,6.5rem)] font-semibold leading-none tracking-[-0.04em] text-white">
-                Aurpact
-              </span>
-            </div>
-
-            <a
-              data-reveal=""
-              href="#mulai"
-              className="btn-press flex min-h-[160px] flex-col justify-between rounded-lg bg-[#2563EB] p-6 text-white md:col-span-4 md:min-h-[220px]"
-            >
-              <span className="max-w-[14ch] text-[24px] font-semibold leading-tight tracking-[-0.02em]">
-                Mulai kontrol deal
-              </span>
-              <span className="flex justify-end">
-                <svg
-                  width="44"
-                  height="44"
-                  viewBox="0 0 44 44"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10 34L34 10M34 10H16M34 10V28"
-                    stroke="#FFFFFF"
-                    strokeWidth="4"
-                    strokeLinecap="square"
-                  />
-                </svg>
-              </span>
-            </a>
-          </div>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="type-micro text-[#52525B]">
+            © 2026 Aurenco. Aurpact masih dalam tahap Phase 0 untuk operasional
+            internal.
+          </p>
+          <a
+            href="#atas"
+            className="type-small self-start font-medium text-[#09090B] underline decoration-[#A1A1AA] underline-offset-4 transition-colors hover:decoration-[#09090B] sm:self-auto"
+          >
+            Kembali ke atas
+          </a>
         </div>
       </footer>
     </div>

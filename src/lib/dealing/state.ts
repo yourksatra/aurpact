@@ -171,7 +171,7 @@ export function buildSimulatorDraft(params: {
     const check = validateOfferPrice(product, requestedDiscountPct);
     if (!check.allowed) {
       return {
-        body: `Halo ${leadName}, untuk ${product.name} harga standar ${product.currency} ${priceFmt}. Permintaan diskon ${requestedDiscountPct}% di luar batas otomatis — perlu konfirmasi owner terlebih dahulu.`,
+        body: `Halo ${leadName}, untuk ${product.name} harga standar ${product.currency} ${priceFmt}. Permintaan diskon ${requestedDiscountPct}% di luar batas otomatis. Perlu konfirmasi owner terlebih dahulu.`,
         requiresHitl: true,
         priceCheck: check,
       };

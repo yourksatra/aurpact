@@ -29,17 +29,22 @@ export function FaqIndex() {
   const [active, setActive] = useState(0);
 
   return (
-    <section id="faq" className="bg-[#FAFAFA]">
-      <div className="grid gap-10 px-6 py-20 md:px-10 lg:grid-cols-12 lg:gap-12 lg:py-28">
+    <section
+      id="faq"
+      aria-labelledby="faq-heading"
+      className="px-6 py-16 md:px-10 md:py-24"
+    >
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">
           <h2
+            id="faq-heading"
             data-reveal=""
-            className="text-[22px] font-semibold text-[#09090B]"
+            className="type-head text-[#09090B]"
           >
-            Pertanyaan umum
+            Pertanyaan umum.
           </h2>
 
-          <ul className="mt-6 space-y-4">
+          <ul className="mt-6 space-y-3">
             {FAQS.map((item, idx) => {
               const selected = idx === active;
               return (
@@ -49,24 +54,28 @@ export function FaqIndex() {
                     onClick={() => setActive(idx)}
                     onMouseEnter={() => setActive(idx)}
                     onFocus={() => setActive(idx)}
-                    className="flex w-full items-start gap-3.5 text-left text-[17px] leading-snug"
-                    style={{
-                      color: selected ? "#09090B" : "#52525B",
-                      fontWeight: selected ? 600 : 400,
-                    }}
+                    aria-pressed={selected}
+                    className="type-body flex w-full items-start gap-3.5 py-1 text-left"
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-2 h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: selected ? "#2563EB" : "#A1A1AA",
-                      }}
+                      className={`mt-[9px] h-2 w-2 shrink-0 rounded-full transition-colors ${
+                        selected ? "bg-[#2563EB]" : "bg-[#A1A1AA]"
+                      }`}
                     />
-                    <span>{item.q}</span>
+                    <span
+                      className={`transition-colors ${
+                        selected
+                          ? "font-medium text-[#09090B]"
+                          : "text-[#52525B] hover:text-[#09090B]"
+                      }`}
+                    >
+                      {item.q}
+                    </span>
                   </button>
 
                   {selected && (
-                    <p className="mt-3 pl-5 text-[17px] leading-relaxed text-[#09090B] lg:hidden">
+                    <p className="answer-swap type-body mt-2 max-w-[48ch] pl-[22px] text-[#09090B] lg:hidden">
                       {item.a}
                     </p>
                   )}
@@ -77,8 +86,11 @@ export function FaqIndex() {
         </div>
 
         <div className="hidden lg:col-span-7 lg:block">
-          <div className="sticky top-24 rounded-xl bg-[#F1F5F9] p-10">
-            <p className="max-w-[36ch] text-[clamp(1.375rem,1.8vw,1.625rem)] leading-[1.35] text-[#09090B]">
+          <div className="sticky top-24 rounded-xl bg-[#F1F5F9] p-8 xl:p-10">
+            <p
+              key={active}
+              className="answer-swap type-lead max-w-[34ch] text-[#09090B]"
+            >
               {FAQS[active].a}
             </p>
           </div>

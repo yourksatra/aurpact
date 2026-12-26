@@ -1,8 +1,8 @@
 # Aurpact — TODO Eksekusi Menuju Project Jadi (UI `ui-baru.webp`)
 
-> **Status Baseline (26 Des 2026):**
-> - Branch: `dev` (`4e3ddd2`), Phase 0 & Phase 1 selesai (`25/25` unit test pass, DB `aurpact-db` sinkron, Chromium smoke test pass).
-> - Working tree saat ini memiliki revisi landing page oleh Codex (belum di-commit) dan file referensi baru [ui-baru.webp](./ui-baru.webp).
+> **Status Terkini (26 Des 2026):**
+> - Branch kerja: `dev` di atas commit `b6d4c50`; Phase 0–3 selesai (`34/34` unit test lulus, PostgreSQL sinkron dengan seed, Chromium QA `36/36` lulus, smoke interaksi `28/28` lulus).
+> - Landing page, dashboard, auth, dan komponen UI sudah di-commit di `dev`; `ui-baru.webp` disimpan sebagai referensi dev di root (bukan `public/`).
 > - Target hari ini: **Project langsung jadi & hidup end-to-end** (Phase 2 Outbox + Leads Pipeline + Users/Settings/Account + Webhook Mock + CSV Lead Import) dengan **seluruh UI dirombak mengikuti bahasa visual `ui-baru.webp`**.
 > - Keputusan tetap: **Root `/` tetap Landing Page**, **Single-Tenant** (`aurenco-core`), **Exclude Google OAuth & Superadmin Multi-Tenant**.
 
@@ -44,10 +44,11 @@
 | **Kile** | `src/app/globals.css`, `src/components/ui.tsx`, `src/components/ui-baru/*` (komponen primitif terisolasi) |
 | **Brian** | `src/components/Dash/DashShell.tsx`, `src/components/Auth/AuthShell.tsx`, `src/app/auth/**`, `src/app/orgs/[orgslug]/**`, `src/app/page.tsx` + komponen landing, `prisma/seed.ts`, build/QA/git |
 
-**Urutan Eksekusi:**
-- **Wave A (Paralel):** `Codexy` (Backend Phase 2–3 + tests) **||** `Kile` (Design Tokens + Komponen UI `ui-baru.webp`).
-- **Wave B:** `Brian` (Integrasi DashShell + semua halaman Auth/Dash/Landing memakai komponen Kile + API Codexy + Seed data kaya).
-- **Wave C:** `Brian` (Verifikasi `typecheck`, `test`, `next build --webpack`, Chromium QA 1440/768/390, rapikan `git status`).
+**Urutan Eksekusi**
+
+- [x] **Wave A (Paralel):** `Codexy` (Backend Phase 2–3 + tests) **||** `Kile` (Design Tokens + Komponen UI `ui-baru.webp`).
+- [x] **Wave B:** `Brian` (Integrasi DashShell + semua halaman Auth/Dash/Landing memakai komponen Kile + API Codexy + Seed data kaya).
+- [x] **Wave C:** `Brian` (Verifikasi `typecheck`, `test`, `next build --webpack`, Chromium QA 1440/768/390, rapikan `git status`).
 
 - [x] **Audit pembagian kerja.** Wave A backend dan komponen UI, lalu integrasi Wave B, sudah tercatat di handoff dan commit `87c751a` pada `dev`. Audit lanjutan lintas UI dilakukan setelah integrasi selesai, sesuai permintaan pengguna.
 
@@ -147,15 +148,15 @@
 
 ### Hasil Verifikasi Akhir (Brian)
 
-- **Database & Seed:** `npx prisma generate && npx prisma db push` lulus. `pnpm db:seed` dijalankan 2x idempotent dengan hasil sama: workspace `aurenco-core`, owner `owner@aurpact.local`, 2 produk, 8 lead, 12 pesan, 8 draf, 4 penawaran, 4 catatan. Dua fixture QA lama (`mock:<uuid>`) dibersihkan sehingga isi PostgreSQL kini tepat sama dengan dataset seed.
+- **Database & Seed:** `npx prisma generate && npx prisma db push` lulus. `pnpm db:seed` dijalankan 2x idempotent dengan hasil sama: workspace `aurenco-core`, owner `owner@aurpact.local`, 2 produk, 8 lead, 12 pesan, 8 draf, 4 penawaran, 4 catatan. Seluruh fixture QA mock (`mock:<uuid>`) dibersihkan sehingga isi PostgreSQL kembali tepat sama dengan dataset seed.
 - **Typecheck & Test:** `pnpm typecheck` lulus; `pnpm test` lulus 34/34 (6 suite, termasuk Phase 2 leads/outbox/payment).
 - **Build:** `npx next build --webpack` lulus penuh (semua route ter-registrasi). Build default Turbopack tetap dibatasi sandbox `EPERM` worker port, bukan error kode.
-- **Chromium QA:** 36/36 pemeriksaan lulus pada viewport `1440px`, `768px`, `390px` untuk `/`, `/login`, `/dash`, `/dash/outbox`, `/dash/leads`, `/dash/products`, `/dash/simulator`, `/dash/offers`, `/dash/users`, `/dash/org`, `/dash/account`, dan `/orgs/aurenco-core`: 0 error console/HTTP (kecuali probe auth 401 yang memang diharapkan di `/login`), 0 horizontal overflow, 0 spinner tersisa.
-- **Smoke Interaksi UI:** 22/22 lulus — modal review Outbox (`aiBody` vs `body`, tombol Setujui/Tolak/Edit, tutup via Escape), deep-link `leads?pipeline=new`, drawer `leads?lead=<id>` (percakapan, penawaran, catatan, simulasi inbound), modal lead/produk/anggota/penawaran, form pengaturan workspace & profil terisi dari API, serta klik funnel Overview menavigasi ke `/dash/leads?pipeline=new`.
-- **Kontras Warna:** seluruh pasangan token utama lolos WCAG AA (6.19:1–12.99:1), termasuk `#1F242A` di `#F8F000` (12.99:1), `#525A62` di `#DDE3E8` (5.41:1), `#CBD5E1` di `#2E343B` (8.47:1), dan status lime/neutral/alert (6.19–8.63:1).
+- **Chromium QA:** 36/36 pemeriksaan lulus pada viewport `1440px`, `768px`, `390px` untuk `/`, `/login`, `/dash`, `/dash/outbox`, `/dash/leads`, `/dash/products`, `/dash/simulator`, `/dash/offers`, `/dash/users`, `/dash/org`, `/dash/account`, dan `/orgs/aurenco-core`: 0 error console/HTTP (kecuali probe auth 401 yang memang diharapkan di `/login`), 0 horizontal overflow, 0 spinner tersisa. Audit lanjutan halaman auth (`/signup`, `/forgot`, `/reset`, `/auth/magic`, `/verify-email`) juga lulus 15/15 pada tiga viewport yang sama (0 overflow, 0 error tak terduga; 401 sesi awal memang diharapkan).
+- **Smoke Interaksi UI:** 28/28 lulus — modal review Outbox (`aiBody` vs `body`, tombol Setujui/Tolak/Edit, tutup via Escape), deep-link `leads?pipeline=new`, drawer `leads?lead=<id>` (percakapan, penawaran, catatan, simulasi inbound), modal lead/produk/anggota/penawaran, form pengaturan workspace & profil terisi dari API, klik funnel Overview menavigasi ke `/dash/leads?pipeline=new`, checkbox aksi massal Outbox, filter funnel Leads, dan modal edit Produk.
+- **Kontras Warna:** seluruh pasangan token utama lolos WCAG AA (5.41:1–12.99:1), termasuk `#1F242A` di `#F8F000` (12.99:1), `#525A62` di `#DDE3E8` (5.41:1), `#CBD5E1` di `#2E343B` (8.47:1), dan status lime/neutral/alert (6.19–8.63:1).
 - **Landing & Aset:** alur PAS, indikator bab, simulator, FAQ, dan CTA WhatsApp Bisnis Aurenco tetap utuh; `asset-dev/UI-refrence.jpeg` dihapus, tidak ada referensi aset rusak di `src/`, `ui-baru.webp` hanya referensi dev di root (bukan `public/`).
 
 ### Audit lanjutan poin 1–5
 
 - [x] Outbox menggunakan `PillToolbar`, `PillTabs`, dan `RecordCard`. Leads menggunakan `PipelineFunnelBar` dan `RecordCard` dengan pilihan tabel. Produk menggunakan `RecordCard` untuk harga, batas diskon, dan aksi CRUD.
-- [x] `pnpm typecheck`, tujuh file tes, `git diff --check`, dan build produksi Webpack lulus. Chromium lulus 36/36 pemeriksaan pada 1440, 768, dan 390 px serta 25/25 uji interaksi, termasuk checkbox aksi massal Outbox, filter funnel Leads, dan modal edit Produk. Server QA lokal dihentikan. Bukti sinkronisasi schema dan seed idempoten tetap tercatat pada verifikasi Brian di atas.
+- [x] `pnpm typecheck`, tujuh file tes, `git diff --check`, dan build produksi Webpack lulus. Chromium lulus 36/36 pemeriksaan pada 1440, 768, dan 390 px serta 28/28 uji interaksi, termasuk checkbox aksi massal Outbox, filter funnel Leads, dan modal edit Produk. Server QA lokal dihentikan. Bukti sinkronisasi schema dan seed idempoten tetap tercatat pada verifikasi Brian di atas.

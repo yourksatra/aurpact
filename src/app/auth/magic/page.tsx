@@ -99,7 +99,7 @@ function MagicContent() {
           ) : null}
           <Link
             href="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#C8D0D8] bg-[#DDE3E8] text-[14px] font-semibold text-[#1F242A] hover:bg-[#D2DAE0]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#C8D0D8] bg-[#DDE3E8] text-[14px] font-semibold text-[#1F242A] hover:bg-[#D2DAE0]"
           >
             Kembali ke halaman masuk
           </Link>

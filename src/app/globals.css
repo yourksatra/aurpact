@@ -16,6 +16,28 @@
   --amber: #f59e0b;
   --rose: #ef4444;
 
+  --ui-shell: #5c636a;
+  --ui-shell-soft: #4f565e;
+  --ui-dark: #2e343b;
+  --ui-dark-elevated: #363d45;
+  --ui-dark-hover: #3e464f;
+  --ui-mist: #dde3e8;
+  --ui-mist-border: #c8d0d8;
+  --ui-mist-hover: #d2dae0;
+  --ui-white: #ffffff;
+  --ui-yellow: #f8f000;
+  --ui-yellow-hover: #eae200;
+  --ui-lime: #ddf2b5;
+  --ui-lime-dot: #65a30d;
+  --ui-lime-ink: #2d4711;
+  --ui-neutral-pill: #e5e9ed;
+  --ui-neutral-ink: #4b5563;
+  --ui-alert-pill: #fee2e2;
+  --ui-alert-ink: #991b1b;
+  --ui-ink: #1f242a;
+  --ui-muted: #525a62;
+  --ui-light-muted: #cbd5e1;
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -264,6 +286,33 @@
     border-radius: 12px;
     box-shadow: 0 2px 6px rgba(9, 9, 11, 0.1);
   }
+
+  .hatch-pattern {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(92, 99, 106, 0.24) 0px,
+      rgba(92, 99, 106, 0.24) 4px,
+      transparent 4px,
+      transparent 9px
+    );
+  }
+
+  .card-shell {
+    border-radius: 28px;
+  }
+
+  .card-mist {
+    background-color: var(--ui-mist);
+    border: 1px solid var(--ui-mist-border);
+    border-radius: 22px;
+    color: var(--ui-ink);
+  }
+
+  .card-dark {
+    background-color: var(--ui-dark);
+    color: var(--ui-white);
+    border-radius: 22px;
+  }
 }
 
 @keyframes answerSwap {
@@ -290,6 +339,28 @@ select:focus-visible {
 .on-cobalt button:focus-visible,
 .on-cobalt input:focus-visible {
   outline-color: #ffffff;
+}
+
+.card-dark a:focus-visible,
+.card-dark button:focus-visible,
+.card-dark input:focus-visible,
+.card-dark textarea:focus-visible,
+.card-dark select:focus-visible,
+[data-surface="dark"] a:focus-visible,
+[data-surface="dark"] button:focus-visible,
+[data-surface="dark"] input:focus-visible {
+  outline: 2px solid var(--ui-yellow);
+  outline-offset: 2px;
+}
+
+.card-mist a:focus-visible,
+.card-mist button:focus-visible,
+.card-mist input:focus-visible,
+[data-surface="light"] a:focus-visible,
+[data-surface="light"] button:focus-visible,
+[data-surface="light"] input:focus-visible {
+  outline: 2px solid var(--ui-ink);
+  outline-offset: 2px;
 }
 
 [data-ui] input:focus-visible,

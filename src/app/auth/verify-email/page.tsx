@@ -48,10 +48,10 @@ function VerifyEmailContent() {
 
   return (
     <div>
-      <p className="text-[12px] font-medium tracking-[0.08em] text-[#2563EB] uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
         Verifikasi email
       </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
         Verifikasi alamat email
       </h1>
 
@@ -66,7 +66,7 @@ function VerifyEmailContent() {
           <Alert>{message}</Alert>
           <Link
             href="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[14px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#C8D0D8] bg-[#DDE3E8] text-[14px] font-semibold text-[#1F242A] hover:bg-[#D2DAE0]"
           >
             Kembali ke halaman masuk
           </Link>
@@ -90,7 +90,7 @@ function VerifyEmailContent() {
           ) : null}
           <Link
             href={status === "authenticated" ? "/dash" : "/login"}
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#2563EB] text-[14px] font-medium text-white hover:bg-[#1D4ED8]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#F8F000] text-[14px] font-semibold text-[#1F242A] hover:bg-[#EAE200]"
           >
             {status === "authenticated" ? "Lanjut ke dashboard" : "Ke halaman masuk"}
           </Link>
@@ -99,7 +99,7 @@ function VerifyEmailContent() {
 
       {state === "idle" ? (
         <div className="mt-7 space-y-4">
-          <p className="text-[15px] leading-relaxed text-[#52525B]">
+          <p className="text-[15px] leading-relaxed text-[#525A62]">
             {status === "authenticated" && session
               ? session.user.emailVerifiedAt
                 ? `Email ${session.user.email} sudah terverifikasi.`
@@ -113,7 +113,7 @@ function VerifyEmailContent() {
           ) : null}
           <Link
             href={status === "authenticated" ? "/dash" : "/login"}
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[14px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#C8D0D8] bg-[#DDE3E8] text-[14px] font-semibold text-[#1F242A] hover:bg-[#D2DAE0]"
           >
             {status === "authenticated" ? "Kembali ke dashboard" : "Masuk"}
           </Link>

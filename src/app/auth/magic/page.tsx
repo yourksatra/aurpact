@@ -52,10 +52,10 @@ function MagicContent() {
   if (token && redeeming) {
     return (
       <div>
-        <p className="text-[12px] font-medium tracking-[0.08em] text-[#2563EB] uppercase">
+        <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
           Tautan masuk
         </p>
-        <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
+        <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
           Memeriksa tautan
         </h1>
         <div className="mt-8">
@@ -67,13 +67,13 @@ function MagicContent() {
 
   return (
     <div>
-      <p className="text-[12px] font-medium tracking-[0.08em] text-[#2563EB] uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
         Tautan masuk
       </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
         Masuk tanpa kata sandi
       </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#52525B]">
+      <p className="mt-2 text-[15px] leading-relaxed text-[#525A62]">
         Kami buatkan tautan sekali pakai lewat email. Tautan berlaku 30 menit.
       </p>
 
@@ -99,7 +99,7 @@ function MagicContent() {
           ) : null}
           <Link
             href="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[14px] font-medium text-[#09090B] hover:bg-[#F4F4F5]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#C8D0D8] bg-[#DDE3E8] text-[14px] font-semibold text-[#1F242A] hover:bg-[#D2DAE0]"
           >
             Kembali ke halaman masuk
           </Link>
@@ -124,11 +124,11 @@ function MagicContent() {
         </form>
       )}
 
-      <p className="mt-6 border-t border-[#F1F5F9] pt-5 text-[14px] text-[#52525B]">
+      <p className="mt-6 border-t border-[#E5E9ED] pt-5 text-[14px] text-[#525A62]">
         Pakai kata sandi?{" "}
         <Link
           href="/login"
-          className="font-medium text-[#2563EB] underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-[#2563EB]"
+          className="font-medium text-[#1F242A] underline decoration-[#C8D0D8] underline-offset-4 hover:decoration-[#1F242A]"
         >
           Masuk
         </Link>

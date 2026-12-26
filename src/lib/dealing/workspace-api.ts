@@ -1,4 +1,4 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, type WorkspaceRole } from "@prisma/client";
 import { ZodError } from "zod";
 import { requireWorkspaceMember, AuthError } from "@/lib/auth/session";
 import { isCrossSiteRequest } from "@/lib/auth/csrf";
@@ -8,11 +8,11 @@ export class CatalogError extends Error {
   constructor(status: number, message: string) { super(message); this.status = status; }
 }
 
-export async function workspaceApi(request: Request, slug: string, handle: (workspaceId: string, userId: string) => Promise<Response>) {
+export async function workspaceApi(request: Request, slug: string, handle: (workspaceId: string, userId: string, role: WorkspaceRole) => Promise<Response>, minRole: WorkspaceRole = request.method === "GET" ? "viewer" : "operator") {
   try {
     if (request.method !== "GET" && isCrossSiteRequest(request)) throw new CatalogError(403, "Origin ditolak.");
-    const { workspace, user } = await requireWorkspaceMember(slug, request.method === "GET" ? "viewer" : "operator");
-    return await handle(workspace.id, user.id);
+    const { workspace, user, role } = await requireWorkspaceMember(slug, minRole);
+    return await handle(workspace.id, user.id, role);
   } catch (error) {
     if (error instanceof AuthError || error instanceof CatalogError) return Response.json({error: error.message}, {status: error.status});
     if (error instanceof ZodError || error instanceof SyntaxError) return Response.json({error: "Data tidak valid."}, {status: 400});

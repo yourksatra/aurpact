@@ -1,334 +1,40 @@
 "use client";
 
 import { useState } from "react";
-import {
-  buildSimulatorDraft,
-  classifyIntent,
-  nextConversationStage,
-  type ConversationStage,
-  type ProductGuardrail,
-} from "@/lib/dealing/state";
+import { validateOfferPrice } from "@/lib/dealing/state";
 
-const PRODUCT: ProductGuardrail = {
-  name: "Aurpact Growth Plan",
-  basePrice: 2_500_000,
-  minPrice: 2_000_000,
-  maxDiscountPct: 15,
-  currency: "IDR",
-};
+const product = { name: "Growth Plan", currency: "IDR", basePrice: 2500000, minPrice: 2000000, maxDiscountPct: 15 };
+const rupiah = new Intl.NumberFormat("id-ID");
 
-const PRESETS = [
-  { label: "Tanya harga", text: "Berapa harga paketnya kak?" },
-  { label: "Minta diskon", text: "Mahal ya, bisa kurangin lagi harganya?" },
-  { label: "Siap bayar", text: "Oke deal, kirim invoice sekarang." },
-  { label: "Berhenti", text: "STOP jangan hubungi nomor ini lagi." },
-];
-
-const STAGES: ConversationStage[] = [
-  "intro",
-  "qualify",
-  "solution",
-  "objection",
-  "close",
-];
-
-export function PinnedSimulator({
-  workspaceName,
-}: {
-  workspaceName?: string;
-}) {
-  const [message, setMessage] = useState(
-    "Harganya masih tinggi, bisa diskon 20% buat tim kami?"
-  );
-  const [stage, setStage] = useState<ConversationStage>("solution");
-  const [discount, setDiscount] = useState<number>(20);
-  const [hitlRequired, setHitlRequired] = useState<boolean>(true);
-  const [apiSyncing, setApiSyncing] = useState<boolean>(false);
-  const [syncedNote, setSyncedNote] = useState<string | null>(null);
-
-  const intent = classifyIntent(message);
-  const nextStage = nextConversationStage(stage, intent);
-  const paymentUrl =
-    intent === "close"
-      ? "https://pay.aurpact.local/checkout/pay_mock_phase0"
-      : undefined;
-
-  const draft = buildSimulatorDraft({
-    leadName: "Budi (CV Maju)",
-    intent,
-    stage: nextStage,
-    product: PRODUCT,
-    requestedDiscountPct: discount,
-    paymentUrl,
-  });
-
-  const finalHitl = hitlRequired ? draft.requiresHitl : false;
-  const workspace = workspaceName?.trim() || "Aurenco Core";
-
-  async function syncServerSimulation() {
-    setApiSyncing(true);
-    setSyncedNote(null);
-    try {
-      const res = await fetch("/api/simulate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          leadName: "Budi (CV Maju)",
-          message,
-          currentStage: stage,
-          requestedDiscountPct: discount,
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { nextStage: ConversationStage };
-        setStage(data.nextStage);
-        setSyncedNote(
-          `Tersinkron ke /api/simulate · stage kini ${data.nextStage}`
-        );
-      } else {
-        setSyncedNote("API menolak permintaan · periksa pesan lalu coba lagi.");
-      }
-    } catch {
-      setSyncedNote("Tidak dapat menghubungi /api/simulate · coba lagi.");
-    } finally {
-      setApiSyncing(false);
-    }
-  }
+export function PinnedSimulator() {
+  const [discount, setDiscount] = useState(20);
+  const check = validateOfferPrice(product, discount);
+  const amount = "Rp " + rupiah.format(Math.round(product.basePrice * (1 - discount / 100)));
 
   return (
-    <section
-      id="simulator"
-      aria-labelledby="simulator-heading"
-      className="px-6 py-16 md:px-10 md:py-24"
-    >
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Sticky live output fragment on desktop */}
-        <div className="order-2 lg:order-1 lg:col-span-6">
-          <div className="rounded-xl bg-[#F1F5F9] p-4 md:p-5 lg:sticky lg:top-6">
-            <div data-ui="simulator-output" className="ui-card p-4 md:p-5">
-              <div className="flex flex-wrap items-start justify-between gap-2.5">
-                <div className="min-w-0">
-                  <p className="text-[15px] font-semibold leading-snug text-[#09090B]">
-                    {workspace} · Output Mesin Deal
-                  </p>
-                  <p className="mt-0.5 text-[13px] text-[#52525B]">
-                    {PRODUCT.name} · Base IDR 2.500.000
-                  </p>
-                </div>
-                <span className="rounded-full bg-[#DBEAFE] px-2.5 py-1 text-[13px] font-medium text-[#1E40AF]">
-                  {intent}
-                </span>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-[#F4F4F5] p-3">
-                  <p className="text-[13px] text-[#52525B]">Transisi Stage</p>
-                  <p className="mt-1 text-[15px] font-semibold text-[#09090B]">
-                    {stage} → {nextStage}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#F4F4F5] p-3">
-                  <p className="text-[13px] text-[#52525B]">Gerbang Outbox</p>
-                  <p className="mt-1 text-[15px] font-semibold text-[#09090B]">
-                    {finalHitl ? "Wajib Approval" : "Auto-Complete"}
-                  </p>
-                </div>
-              </div>
-
-              {draft.priceCheck && (
-                <div
-                  className="mt-3 rounded-lg p-3"
-                  style={{
-                    backgroundColor: draft.priceCheck.allowed
-                      ? "#ECFDF5"
-                      : "#FEF2F2",
-                    color: draft.priceCheck.allowed ? "#065F46" : "#991B1B",
-                  }}
-                >
-                  <p className="text-[14px] font-semibold">
-                    {draft.priceCheck.allowed
-                      ? `Guardrail PASSED · IDR ${draft.priceCheck.offeredPrice.toLocaleString("id-ID")}`
-                      : "Guardrail REJECTED"}
-                  </p>
-                  {draft.priceCheck.reason && (
-                    <p className="mt-0.5 text-[13px] leading-snug">
-                      {draft.priceCheck.reason}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-3 rounded-lg bg-[#FAFAFA] p-3.5">
-                <p className="text-[13px] font-medium text-[#52525B]">
-                  Draf balasan yang masuk antrean
-                </p>
-                <p className="mt-1.5 text-[14px] leading-[1.5] whitespace-pre-wrap text-[#09090B]">
-                  {draft.body}
-                </p>
-              </div>
-
-              {syncedNote && (
-                <p className="mt-3 text-[13px] leading-snug font-medium text-[#2563EB]">
-                  {syncedNote}
-                </p>
-              )}
-            </div>
-          </div>
+    <section id="simulator" aria-labelledby="simulator-heading" className="mx-3 my-3 grid gap-8 rounded-[28px] bg-white px-6 py-12 sm:mx-6 md:mx-10 md:grid-cols-2 md:gap-12 md:px-10 md:py-16 lg:py-20">
+      <div>
+        <h2 id="simulator-heading" className="type-head max-w-[16ch] text-[#1F242A]">Giliran Anda membalas Budi.</h2>
+        <p className="type-body mt-5 max-w-[44ch] text-[#525A62]">Budi meminta 20%. Geser diskon tawaran balik Anda dan lihat kapan drafnya siap ditinjau.</p>
+        <p className="mt-5 text-sm text-[#525A62]">Simulasi Growth Plan · Harga contoh Rp 2.500.000</p>
+      </div>
+      <div className="rounded-[22px] border border-[#C8D0D8] bg-[#DDE3E8] p-5 md:p-8">
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="discount-slider" className="font-semibold text-[#1F242A]">Diskon tawaran balik Anda</label>
+          <span className="type-sub tabular rounded-full bg-[#1F242A] px-3 py-0.5 text-[#F8F000]">{discount}%</span>
         </div>
-
-        {/* Interactive controls column */}
-        <div className="order-1 lg:order-2 lg:col-span-6">
-          <h2
-            id="simulator-heading"
-            className="type-head settle text-[#09090B]"
-          >
-            Kendali di kode.
-          </h2>
-          <p
-            className="type-body mt-4 max-w-[48ch] text-[#3F3F46]"
-          >
-            Ubah balasan calon klien dan batas diskon; output di samping
-            langsung menunjukkan tahap, gerbang Outbox, dan draf yang dihasilkan.
+        <input id="discount-slider" type="range" min={0} max={30} value={discount} aria-valuetext={discount + " persen"} onChange={e => setDiscount(Number(e.target.value))} className="mt-2 h-11 w-full accent-[#1F242A]" />
+        <div className="flex justify-between text-xs text-[#525A62]"><span>0%</span><span>Batas paket 15%</span><span>30%</span></div>
+        <div aria-live="polite" aria-atomic="true" className="mt-6 border-t border-[#C8D0D8] pt-5">
+          <p className="text-sm text-[#525A62]">Harga setelah diskon</p>
+          <p className="my-1 text-3xl font-semibold tabular-nums text-[#1F242A]">{amount}</p>
+          <p className={check.allowed ? "font-semibold text-[#2D4711]" : "font-semibold text-[#991B1B]"}>
+            {check.allowed ? "Sesuai katalog · Menunggu tinjauan Anda" : "Tawaran melewati batas paket"}
           </p>
-
-          <div className="mt-9 space-y-9">
-            <div>
-              <h3 className="type-sub text-[#09090B]">
-                Pesan prospek langsung diuji.
-              </h3>
-              <p className="type-body mt-2 max-w-[52ch] text-[#3F3F46]">
-                Pilih skenario atau ketik balasan sendiri. Aturan deterministik
-                membaca niat lebih dulu sebelum model bahasa dipanggil.
-              </p>
-
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => setMessage(preset.text)}
-                    className="btn-press inline-flex h-11 items-center justify-center rounded-lg bg-[#F4F4F5] px-3.5 text-[15px] font-medium text-[#09090B] hover:bg-[#E4E4E7]"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              <label
-                htmlFor="sim-message"
-                className="mt-4 block text-[15px] font-medium text-[#3F3F46]"
-              >
-                Pesan calon klien
-              </label>
-              <textarea
-                id="sim-message"
-                rows={3}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                className="mt-2 block w-full resize-y rounded-lg bg-[#F4F4F5] px-3.5 py-3 text-[17px] leading-[1.5] text-[#09090B] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
-              />
-            </div>
-
-            <div>
-              <h3 className="type-sub text-[#09090B]">
-                Batas diskon dikunci database.
-              </h3>
-              <p className="type-body mt-2 max-w-[52ch] text-[#3F3F46]">
-                Katalog menetapkan diskon maksimal 15% dan harga lantai
-                Rp 2.000.000. Geser permintaan diskon untuk melihat penolakan
-                otomatis.
-              </p>
-              <div className="mt-4 rounded-xl bg-[#F4F4F5] p-4">
-                <div className="flex items-center justify-between gap-4">
-                  <label
-                    htmlFor="discount-slider"
-                    className="text-[15px] font-medium text-[#09090B]"
-                  >
-                    Permintaan diskon
-                  </label>
-                  <span className="type-sub tabular text-[#2563EB]">
-                    {discount}%
-                  </span>
-                </div>
-                <input
-                  id="discount-slider"
-                  type="range"
-                  min={0}
-                  max={30}
-                  value={discount}
-                  onChange={(e) => setDiscount(Number(e.target.value))}
-                  className="mt-3 h-2 w-full cursor-pointer accent-[#2563EB]"
-                />
-                <div className="type-micro tabular mt-2 flex justify-between text-[#52525B]">
-                  <span>0%</span>
-                  <span>Batas 15%</span>
-                  <span>30%</span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="type-sub text-[#09090B]">
-                Tahap negosiasi sadar konteks.
-              </h3>
-              <p className="type-body mt-2 max-w-[52ch] text-[#3F3F46]">
-                State machine menjaga percakapan maju menuju kesepakatan atau
-                berhenti rapi saat prospek menolak.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2 sm:grid sm:grid-cols-5">
-                {STAGES.map((s) => {
-                  const active = stage === s;
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setStage(s)}
-                      aria-pressed={active}
-                      className={`btn-press inline-flex h-11 items-center justify-center rounded-lg px-4 text-[15px] font-medium ${
-                        active
-                          ? "bg-[#2563EB] text-white"
-                          : "bg-[#F4F4F5] text-[#09090B] hover:bg-[#E4E4E7]"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="type-sub text-[#09090B]">
-                Satu gerbang persetujuan owner.
-              </h3>
-              <p className="type-body mt-2 max-w-[52ch] text-[#3F3F46]">
-                Setiap penawaran harga dan tautan bayar menunggu di Approval
-                Outbox sebelum dikirim lewat adapter kanal.
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setHitlRequired((v) => !v)}
-                  aria-pressed={hitlRequired}
-                  className={`btn-press inline-flex h-11 items-center rounded-lg px-4 text-[15px] font-medium ${
-                    hitlRequired
-                      ? "bg-[#09090B] text-white hover:bg-[#18181B]"
-                      : "bg-[#E4E4E7] text-[#09090B] hover:bg-[#D4D4D8]"
-                  }`}
-                >
-                  HITL Outbox: {hitlRequired ? "Aktif" : "Nonaktif"}
-                </button>
-                <button
-                  type="button"
-                  onClick={syncServerSimulation}
-                  disabled={apiSyncing}
-                  className="btn-press inline-flex h-11 items-center rounded-lg bg-[#2563EB] px-4 text-[15px] font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-60"
-                >
-                  {apiSyncing ? "Menghubungi API..." : "Uji via /api/simulate"}
-                </button>
-              </div>
-            </div>
-          </div>
+          <p className="mt-3 rounded-[16px] bg-white p-4 text-[#374151]">
+            {check.allowed ? `Draf untuk Budi: “Pak Budi, untuk tim Bapak kami bisa ajukan Growth Plan di ${amount}. Apakah cocok?”` :
+              `Tim hanya dapat menawarkan diskon hingga 15% dengan harga minimum Rp 2.000.000. Turunkan tawaran balik untuk menyiapkan draf.`}
+          </p>
         </div>
       </div>
     </section>

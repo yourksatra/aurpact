@@ -30,13 +30,13 @@ export default function ForgotPage() {
 
   return (
     <div>
-      <p className="text-[12px] font-medium tracking-[0.08em] text-[#2563EB] uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
         Reset kata sandi
       </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
         Lupa kata sandi?
       </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#52525B]">
+      <p className="mt-2 text-[15px] leading-relaxed text-[#525A62]">
         Masukkan email akun Anda. Kami buatkan tautan untuk mengganti kata
         sandi.
       </p>
@@ -61,7 +61,7 @@ export default function ForgotPage() {
           ) : null}
           <Link
             href="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-[14px] font-medium text-[#09090B] transition-colors hover:bg-[#F4F4F5]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#C8D0D8] bg-white text-[14px] font-medium text-[#1F242A] transition-colors hover:bg-[#DDE3E8]"
           >
             Kembali ke halaman masuk
           </Link>
@@ -87,11 +87,11 @@ export default function ForgotPage() {
         </form>
       )}
 
-      <p className="mt-6 border-t border-[#F1F5F9] pt-5 text-[14px] text-[#52525B]">
+      <p className="mt-6 border-t border-[#E5E9ED] pt-5 text-[14px] text-[#525A62]">
         Ingat kata sandi?{" "}
         <Link
           href="/login"
-          className="font-medium text-[#2563EB] underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-[#2563EB]"
+          className="font-medium text-[#1F242A] underline decoration-[#C8D0D8] underline-offset-4 hover:decoration-[#1F242A]"
         >
           Masuk
         </Link>

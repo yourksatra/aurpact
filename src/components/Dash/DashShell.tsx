@@ -30,7 +30,6 @@ interface NavItem {
   segment: string;
   label: string;
   icon: ComponentType<{ size?: number; "aria-hidden"?: boolean | "true" }>;
-  phase?: string;
 }
 
 const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -44,10 +43,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     ],
   },
   {
-    label: "Fase 2",
+    label: "Pipeline",
     items: [
-      { segment: "/outbox", label: "Outbox", icon: Inbox, phase: "P2" },
-      { segment: "/leads", label: "Leads", icon: ClipboardList, phase: "P2" },
+      { segment: "/outbox", label: "Outbox", icon: Inbox },
+      { segment: "/leads", label: "Leads", icon: ClipboardList },
     ],
   },
   {
@@ -90,49 +89,54 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="px-4 pt-5 pb-4">
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="px-2 pt-1 pb-4">
         <Link
           href="/"
           onClick={onNavigate}
-          className="flex items-center gap-2.5 text-[#09090B]"
+          className="flex items-center gap-2.5 text-white"
         >
           <img
             src="/brand/icon-acsent-160.jpg"
             alt=""
-            width={34}
-            height={34}
-            className="h-[34px] w-[34px] rounded-lg object-cover"
+            width={38}
+            height={38}
+            className="h-[38px] w-[38px] rounded-[14px] object-cover ring-1 ring-white/15"
           />
           <span className="flex flex-col leading-none">
-            <span className="text-[16px] font-semibold tracking-[-0.02em]">Aurpact</span>
-            <span className="mt-1 text-[12px] text-[#52525B]">Pacta by Auren</span>
+            <span className="text-[17px] font-semibold tracking-[-0.02em]">Aurpact</span>
+            <span className="mt-1 text-[12px] text-[#CBD5E1]">Pacta by Auren</span>
           </span>
         </Link>
       </div>
 
-      <div className="mx-4 rounded-xl border border-[#E2E8F0] bg-[#FAFAFA] px-3 py-2.5">
-        <p className="text-[11px] font-medium tracking-[0.08em] text-[#71717A] uppercase">
+      <div className="rounded-[18px] bg-[#363D45] px-3.5 py-3">
+        <p className="text-[10px] font-semibold tracking-[0.12em] text-[#CBD5E1] uppercase">
           Workspace
         </p>
-        <p className="mt-1 truncate text-[14px] font-semibold text-[#09090B]">
+        <p className="mt-1 truncate text-[14px] font-semibold text-white">
           {workspace?.name ?? "Aurenco Core"}
         </p>
-        <p className="mt-0.5 text-[12px] text-[#52525B]">
-          {workspace ? ROLE_LABELS[workspace.role] : "Operator"}
-        </p>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <span className="truncate text-[12px] text-[#CBD5E1]">
+            {workspace?.slug ?? "aurenco-core"}
+          </span>
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[#F8F000] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F242A]">
+            {workspace ? ROLE_LABELS[workspace.role] : "Operator"}
+          </span>
+        </div>
       </div>
 
       <nav
         aria-label="Navigasi dashboard"
-        className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4"
+        className="mt-5 min-h-0 flex-1 space-y-5 overflow-y-auto px-1 pb-4"
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="px-2 pb-1.5 text-[11px] font-medium tracking-[0.08em] text-[#71717A] uppercase">
+            <p className="px-3 pb-2 text-[10px] font-semibold tracking-[0.12em] text-[#CBD5E1] uppercase">
               {group.label}
             </p>
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(relative, item.segment);
@@ -143,19 +147,14 @@ function SidebarContent({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] font-medium transition-colors",
+                        "flex min-h-11 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-medium transition-colors",
                         active
-                          ? "bg-[#EFF6FF] text-[#1D4ED8]"
-                          : "text-[#3F3F46] hover:bg-[#F4F4F5] hover:text-[#09090B]"
+                          ? "bg-[#F8F000] text-[#1F242A] shadow-[0_1px_0_rgba(0,0,0,0.08)]"
+                          : "text-[#CBD5E1] hover:bg-[#363D45] hover:text-white"
                       )}
                     >
                       <Icon size={17} aria-hidden="true" />
                       <span className="flex-1 truncate">{item.label}</span>
-                      {item.phase ? (
-                        <span className="rounded-full bg-[#F4F4F5] px-1.5 py-0.5 text-[10px] font-medium text-[#71717A]">
-                          {item.phase}
-                        </span>
-                      ) : null}
                     </Link>
                   </li>
                 );
@@ -165,20 +164,20 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="border-t border-[#E2E8F0] p-4">
+      <div className="mt-auto rounded-[18px] bg-[#363D45] p-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[12px] font-semibold text-white">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F000] text-[12px] font-bold text-[#1F242A]">
             {initials(user.name)}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium text-[#09090B]">{user.name}</p>
-            <p className="truncate text-[12px] text-[#52525B]">{user.email}</p>
+            <p className="truncate text-[13px] font-semibold text-white">{user.name}</p>
+            <p className="truncate text-[11px] text-[#CBD5E1]">{user.email}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="mt-3 inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] bg-white text-[13px] font-medium text-[#3F3F46] transition-colors hover:bg-[#F4F4F5] hover:text-[#09090B]"
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#DDE3E8] text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-white"
         >
           <LogOut size={15} aria-hidden="true" />
           Keluar
@@ -238,48 +237,46 @@ function Shell({
   };
 
   return (
-    <div className="flex min-h-svh bg-[#FAFAFA]">
-      <aside className="sticky top-0 hidden h-svh w-[248px] shrink-0 border-r border-[#E2E8F0] bg-white lg:block">
-        <SidebarContent
-          workspace={workspace}
-          user={user}
-          base={base}
-          relative={relative}
-          onLogout={handleLogout}
-        />
-      </aside>
+    <div className="min-h-svh bg-[linear-gradient(135deg,#5C636A_0%,#4F565E_100%)] lg:p-3">
+      <div className="flex min-h-svh gap-3 lg:min-h-[calc(100svh-24px)]">
+        <aside className="sticky top-3 hidden h-[calc(100svh-24px)] w-[256px] shrink-0 rounded-[28px] bg-[#2E343B] p-4 shadow-[0_18px_40px_rgba(15,20,25,0.18)] lg:block">
+          <SidebarContent
+            workspace={workspace}
+            user={user}
+            base={base}
+            relative={relative}
+            onLogout={handleLogout}
+          />
+        </aside>
 
-      <div className="flex min-h-svh min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[#E2E8F0] bg-white/95 px-4 backdrop-blur lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Buka menu navigasi"
-            aria-expanded={menuOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#3F3F46] hover:bg-[#F4F4F5]"
-          >
-            <Menu size={18} aria-hidden="true" />
-          </button>
-          <div className="flex min-w-0 items-center gap-2">
-            <img
-              src="/brand/icon-acsent-160.jpg"
-              alt=""
-              width={26}
-              height={26}
-              className="h-[26px] w-[26px] rounded-md object-cover"
-            />
-            <span className="truncate text-[14px] font-semibold text-[#09090B]">
-              {workspace?.name ?? "Aurpact"}
+        <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-[#DDE3E8] lg:min-h-[calc(100svh-24px)] lg:rounded-[28px] lg:shadow-[0_18px_40px_rgba(15,20,25,0.14)]">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 rounded-t-[28px] bg-[#2E343B] px-4 text-white lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-label="Buka menu navigasi"
+              aria-expanded={menuOpen}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#DDE3E8] text-[#1F242A] transition-colors hover:bg-white"
+            >
+              <Menu size={19} aria-hidden="true" />
+            </button>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F000] text-[11px] font-bold text-[#1F242A]">
+                {initials(user.name)}
+              </span>
+              <span className="truncate text-[14px] font-semibold text-white">
+                {workspace?.name ?? "Aurpact"}
+              </span>
+            </div>
+            <span className="rounded-full bg-[#363D45] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
+              {workspace ? ROLE_LABELS[workspace.role] : "Operator"}
             </span>
-          </div>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[11px] font-semibold text-white">
-            {initials(user.name)}
-          </span>
-        </header>
+          </header>
 
-        <main className="min-w-0 flex-1 px-5 py-6 sm:px-8 lg:px-10 lg:py-8">
-          <div className="mx-auto w-full max-w-[1120px]">{children}</div>
-        </main>
+          <main className="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-8">
+            <div className="mx-auto w-full max-w-[1160px]">{children}</div>
+          </main>
+        </div>
       </div>
 
       {menuOpen ? (
@@ -288,14 +285,14 @@ function Shell({
             type="button"
             aria-label="Tutup menu"
             onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-[#09090B]/45"
+            className="absolute inset-0 bg-[#1F242A]/55 backdrop-blur-[2px]"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-[0_18px_50px_rgba(9,9,11,0.25)]">
+          <div className="absolute inset-y-0 left-0 flex w-[286px] max-w-[86vw] flex-col rounded-r-[28px] bg-[#2E343B] p-4 shadow-[0_24px_60px_rgba(15,20,25,0.35)]">
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Tutup menu navigasi"
-              className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#52525B] hover:bg-[#F4F4F5]"
+              className="absolute top-5 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#363D45] text-white transition-colors hover:bg-[#3E464F]"
             >
               <X size={18} aria-hidden="true" />
             </button>

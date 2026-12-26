@@ -1,21 +1,12 @@
-"use client";
-
-import { useState } from "react";
 import { PinnedSimulator } from "./PinnedSimulator";
 import { WorkspaceCta } from "./WorkspaceCta";
 
-export function InteractiveSectionSync({
-  children,
-}: {
-  children?: React.ReactNode;
-}) {
-  const [workspaceName, setWorkspaceName] = useState("Aurenco Core");
-
+export function InteractiveSectionSync({ children }: { children?: React.ReactNode }) {
   return (
     <>
-      <PinnedSimulator workspaceName={workspaceName} />
+      <PinnedSimulator />
       {children}
-      <WorkspaceCta onSelectWorkspace={setWorkspaceName} />
+      <WorkspaceCta />
     </>
   );
 }

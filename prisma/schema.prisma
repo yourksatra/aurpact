@@ -14,6 +14,12 @@ model Workspace {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  pacingPerHour      Int     @default(20)
+  quietHoursStart    Int     @default(21)
+  quietHoursEnd      Int     @default(8)
+  autoApproveLowRisk Boolean @default(false)
+  currency           String  @default("IDR")
+
   ownerId  String?
   owner    User?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   members  WorkspaceMember[]
@@ -64,9 +70,24 @@ model Lead {
   messages    ConversationMessage[]
   drafts      OutboundDraft[]
   offers      DealOffer[]
+  notes       LeadNote[]
 
   @@index([workspaceId, pipeline])
+  @@index([workspaceId, contact])
   @@map("leads")
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String?
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_notes")
 }
 
 model ConversationMessage {
@@ -101,7 +122,11 @@ model OutboundDraft {
   lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
   leadId String
 
+  offerId String?
+  offer   DealOffer? @relation(fields: [offerId], references: [id], onDelete: SetNull)
+
   @@index([leadId, status])
+  @@index([offerId])
   @@map("outbound_drafts")
 }
 
@@ -120,6 +145,8 @@ model DealOffer {
   leadId    String
   product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
   productId String
+
+  drafts OutboundDraft[]
 
   @@map("deal_offers")
 }
@@ -150,6 +177,8 @@ model User {
   sessions        AuthSession[]
   tokens          AuthToken[]
   products        Product[]
+
+  leadNotes LeadNote[]
 
   @@map("users")
 }

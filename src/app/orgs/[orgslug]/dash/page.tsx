@@ -1,309 +1,440 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import {
-  ArrowRight,
-  FileText,
+  ArrowUpRight,
+  Inbox,
   MessageSquare,
-  Package,
-  ShieldCheck,
+  RefreshCw,
 } from "lucide-react";
 import { apiFetch, useAuth } from "@/components/Contexts/AuthContext";
-import { Alert, Badge, Button, Card, PageHeader, Spinner } from "@/components/ui";
+import { Alert, Button, Spinner } from "@/components/ui";
+import {
+  ChannelDistributionCard,
+  DarkActivityPanel,
+  PipelineFunnelBar,
+  StatusGaugeCard,
+  type DarkActivityItem,
+  type PipelineFunnelItem,
+  type PipelineFunnelTone,
+} from "@/components/ui-baru";
 import { apiError, dashBasePath, formatCurrency, formatDate } from "@/lib/utils";
 
-interface ProductRow {
-  id: string;
-  sku: string;
-  name: string;
-  basePrice: number;
-  currency: string;
-  maxDiscountPct: number;
-  active: boolean;
+interface FunnelRow {
+  key: string;
+  label: string;
+  count: number;
+  pct: number;
 }
 
-interface OfferRow {
+interface ChannelRow {
+  channel: string;
+  count: number;
+  pct: number;
+}
+
+interface ActivityRow {
   id: string;
-  offeredPrice: number;
-  discountPct: number;
-  paymentUrl: string | null;
+  type: "message" | "draft" | "offer" | "note";
   status: string;
   createdAt: string;
-  product: { name: string; currency: string };
-  lead: { name: string };
+  offeredPrice?: number;
+  lead: { id: string; name: string; channel: string };
 }
 
-function offerTone(status: string): "neutral" | "info" | "success" | "warning" | "danger" {
-  if (status === "paid") return "success";
-  if (status === "approved") return "info";
-  if (status === "expired") return "neutral";
-  if (status === "pending") return "warning";
-  return "neutral";
+interface SummaryResponse {
+  totalLeads: number;
+  funnel: FunnelRow[];
+  guardrailPassRate: number;
+  guardrailChecks: number;
+  channelDistribution: ChannelRow[];
+  recentActivity: {
+    items: ActivityRow[];
+    shown: number;
+    total: number;
+  };
+}
+
+const TONES: PipelineFunnelTone[] = ["dark", "yellow", "hatched", "outline"];
+
+const CHANNEL_LABELS: Record<string, string> = {
+  whatsapp: "WhatsApp",
+  email: "Email",
+  ig: "Instagram",
+  mock: "Web / Mock",
+};
+
+const DRAFT_STATUS: Record<string, { label: string; tone: "lime" | "yellow" | "neutral" | "danger" }> = {
+  draft: { label: "Menunggu", tone: "neutral" },
+  approved: { label: "Disetujui", tone: "yellow" },
+  sent: { label: "Terkirim", tone: "lime" },
+  rejected: { label: "Ditolak", tone: "danger" },
+};
+
+const OFFER_STATUS: Record<string, { label: string; tone: "lime" | "yellow" | "neutral" | "danger" }> = {
+  paid: { label: "Lunas", tone: "lime" },
+  approved: { label: "Disetujui", tone: "yellow" },
+  pending: { label: "Menunggu", tone: "neutral" },
+  expired: { label: "Kedaluwarsa", tone: "danger" },
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+function channelLabel(channel: string) {
+  return CHANNEL_LABELS[channel] ?? channel;
 }
 
 export default function DashOverviewPage() {
   const params = useParams<{ orgslug: string }>();
   const orgslug = params.orgslug;
   const pathname = usePathname();
+  const router = useRouter();
   const base = dashBasePath(pathname, orgslug);
   const { session } = useAuth();
 
-  const [products, setProducts] = useState<ProductRow[]>([]);
-  const [offers, setOffers] = useState<OfferRow[]>([]);
+  const [summary, setSummary] = useState<SummaryResponse | null>(null);
+  const [currency, setCurrency] = useState("IDR");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    setLoading(true);
-    setError(null);
-
-    (async () => {
-      try {
-        const [productsRes, offersRes] = await Promise.all([
-          apiFetch(`/api/orgs/${orgslug}/products`, { signal: controller.signal }),
-          apiFetch(`/api/orgs/${orgslug}/offers`, { signal: controller.signal }),
-        ]);
-        if (!productsRes.ok) {
-          throw new Error(await apiError(productsRes, "Gagal memuat produk."));
-        }
-        if (!offersRes.ok) {
-          throw new Error(await apiError(offersRes, "Gagal memuat penawaran."));
-        }
-        const productData = (await productsRes.json()) as { products: ProductRow[] };
-        const offerData = (await offersRes.json()) as { offers: OfferRow[] };
-        if (!active) return;
-        setProducts(productData.products ?? []);
-        setOffers(offerData.offers ?? []);
-      } catch (err) {
-        if (!active || (err instanceof Error && err.name === "AbortError")) return;
-        setError(err instanceof Error ? err.message : "Gagal memuat ringkasan.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [orgslug, reload]);
 
   const workspace =
     session?.workspaces.find((w) => w.slug === orgslug) ?? session?.currentWorkspace;
-  const activeProducts = products.filter((p) => p.active);
-  const maxDiscount = activeProducts.reduce(
-    (max, p) => Math.max(max, p.maxDiscountPct),
-    0
+
+  const load = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const res = await apiFetch(`/api/orgs/${orgslug}/summary`, { signal });
+        if (!res.ok) throw new Error(await apiError(res, "Gagal memuat ringkasan."));
+        const data = (await res.json()) as SummaryResponse;
+        setSummary(data);
+
+        try {
+          const settingsRes = await apiFetch(`/api/orgs/${orgslug}/settings`, { signal });
+          if (settingsRes.ok) {
+            const settingsData = (await settingsRes.json()) as {
+              settings?: { currency?: string };
+            };
+            if (settingsData.settings?.currency) {
+              setCurrency(settingsData.settings.currency);
+            }
+          }
+        } catch {
+          // Currency fallback stays IDR when settings cannot be read.
+        }
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setLoadError(err instanceof Error ? err.message : "Gagal memuat ringkasan.");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [orgslug]
   );
-  const withPayment = offers.filter((o) => o.paymentUrl).length;
-  const recentOffers = offers.slice(0, 5);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal);
+    return () => controller.abort();
+  }, [load, reload]);
+
+  const funnelItems = useMemo<PipelineFunnelItem[]>(
+    () =>
+      (summary?.funnel ?? []).map((row, index) => ({
+        key: row.key,
+        label: row.label,
+        count: row.count,
+        pct: row.pct,
+        tone: TONES[index % TONES.length],
+      })),
+    [summary]
+  );
+
+  const channels = useMemo(
+    () =>
+      (summary?.channelDistribution ?? []).map((row, index) => ({
+        key: row.channel,
+        label: channelLabel(row.channel),
+        count: row.count,
+        pct: row.pct,
+        isTop: index === 0 && row.count > 0,
+      })),
+    [summary]
+  );
+
+  const topChannel = channels[0];
+
+  const activityItems = useMemo<DarkActivityItem[]>(() => {
+    const items = summary?.recentActivity.items ?? [];
+    return items.map((item) => {
+      const baseItem = {
+        id: `${item.type}-${item.id}`,
+        initials: initials(item.lead.name),
+        title: item.lead.name,
+        timestamp: formatDate(item.createdAt),
+      };
+
+      if (item.type === "message") {
+        const inbound = item.status === "inbound";
+        return {
+          ...baseItem,
+          subtitle: inbound ? "Pesan masuk" : "Pesan keluar",
+          rightLabel: inbound ? "Masuk" : "Keluar",
+          rightTone: inbound ? "lime" : "yellow",
+        };
+      }
+      if (item.type === "draft") {
+        const meta = DRAFT_STATUS[item.status] ?? { label: item.status, tone: "neutral" as const };
+        return {
+          ...baseItem,
+          subtitle: "Draf AI",
+          rightLabel: meta.label,
+          rightTone: meta.tone,
+        };
+      }
+      if (item.type === "offer") {
+        const meta = OFFER_STATUS[item.status] ?? { label: item.status, tone: "neutral" as const };
+        return {
+          ...baseItem,
+          subtitle: item.offeredPrice !== undefined
+            ? `Penawaran · ${formatCurrency(item.offeredPrice, currency)}`
+            : "Penawaran",
+          rightLabel: meta.label,
+          rightTone: meta.tone,
+        };
+      }
+      return {
+        ...baseItem,
+        subtitle: "Catatan internal",
+        rightLabel: "Catatan",
+        rightTone: "neutral" as const,
+      };
+    });
+  }, [summary, currency]);
+
+  const totalLeads = summary?.totalLeads ?? 0;
 
   return (
-    <div>
-      <PageHeader
-        title="Ringkasan workspace"
-        description={`Katalog, penawaran, dan kesiapan guardrail ${workspace?.name ?? "workspace"} dalam satu layar.`}
-        actions={
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+            Ringkasan workspace
+          </p>
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+            {workspace?.name ?? "Aurenco Core"}
+          </h1>
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+            Pipeline leads, kesehatan guardrail, distribusi kanal, dan aktivitas terbaru
+            workspace dalam satu layar.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setReload((n) => n + 1)}
+            disabled={loading}
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
+          >
+            <RefreshCw size={14} aria-hidden="true" className={loading ? "animate-spin" : undefined} />
+            Segarkan
+          </button>
           <Link
             href={`${base}/simulator`}
-            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#2563EB] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#1D4ED8]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#EAE200]"
           >
-            <MessageSquare size={16} aria-hidden="true" />
+            <MessageSquare size={15} aria-hidden="true" />
             Buka simulator
           </Link>
-        }
-      />
+        </div>
+      </header>
 
-      {error ? (
-        <Alert className="mt-6">
+      {loadError ? (
+        <Alert className="rounded-[16px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>{error}</span>
-            <Button size="sm" variant="secondary" onClick={() => setReload((n) => n + 1)}>
+            <span>{loadError}</span>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => setReload((n) => n + 1)}
+            >
               Coba lagi
             </Button>
           </div>
         </Alert>
       ) : null}
 
-      {loading ? (
-        <div className="mt-10">
-          <Spinner label="Memuat ringkasan…" />
+      {loading && !summary ? (
+        <div className="py-16">
+          <Spinner label="Memuat ringkasan workspace…" />
         </div>
-      ) : !error ? (
+      ) : summary ? (
         <>
-          <div className="mt-7 grid gap-4 sm:grid-cols-3">
-            <Card className="p-5">
-              <p className="text-[13px] font-medium text-[#52525B]">Produk aktif</p>
-              <p className="tabular mt-2 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[#09090B]">
-                {activeProducts.length}
-              </p>
-              <p className="mt-2 text-[13px] text-[#52525B]">
-                dari {products.length} SKU terdaftar
-              </p>
-            </Card>
-
-            <Card className="p-5">
-              <p className="text-[13px] font-medium text-[#52525B]">Penawaran dibuat</p>
-              <p className="tabular mt-2 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[#09090B]">
-                {offers.length}
-              </p>
-              <p className="mt-2 text-[13px] text-[#52525B]">
-                {withPayment} dengan link pembayaran
-              </p>
-            </Card>
-
-            <Card className="p-5">
-              <p className="text-[13px] font-medium text-[#52525B]">Diskon maksimum</p>
-              <p className="tabular mt-2 text-[30px] leading-none font-semibold tracking-[-0.03em] text-[#09090B]">
-                {maxDiscount}%
-              </p>
-              <p className="mt-2 text-[13px] text-[#52525B]">
-                batas tertinggi produk aktif
-              </p>
-            </Card>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <Link
-              href={`${base}/products`}
-              className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
-                  <Package size={17} aria-hidden="true" />
-                </span>
-                <ArrowRight
-                  size={16}
-                  aria-hidden="true"
-                  className="text-[#A1A1AA] transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
-                />
+          <section className="rounded-[22px] bg-white p-5 shadow-[0_1px_0_rgba(15,20,25,0.05)] sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                  Funnel pipeline
+                </h2>
+                <p className="mt-0.5 text-[12.5px] text-[#525A62]">
+                  Klik tahap untuk melihat lead pada tahap tersebut.
+                </p>
               </div>
-              <p className="mt-3.5 text-[15px] font-semibold text-[#09090B]">
-                Kelola produk
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#52525B]">
-                SKU, harga dasar, harga lantai, batas diskon, dan fakta
-                terverifikasi.
-              </p>
-            </Link>
-
-            <Link
-              href={`${base}/simulator`}
-              className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
-                  <MessageSquare size={17} aria-hidden="true" />
-                </span>
-                <ArrowRight
-                  size={16}
-                  aria-hidden="true"
-                  className="text-[#A1A1AA] transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
-                />
-              </div>
-              <p className="mt-3.5 text-[15px] font-semibold text-[#09090B]">
-                Simulator dealing
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#52525B]">
-                Uji pesan prospek terhadap produk DB, guardrail, dan auditor
-                fakta.
-              </p>
-            </Link>
-
-            <Link
-              href={`${base}/offers`}
-              className="group rounded-xl border border-[#E2E8F0] bg-white p-5 transition-colors hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#EFF6FF] text-[#2563EB]">
-                  <FileText size={17} aria-hidden="true" />
-                </span>
-                <ArrowRight
-                  size={16}
-                  aria-hidden="true"
-                  className="text-[#A1A1AA] transition-transform group-hover:translate-x-0.5 group-hover:text-[#2563EB]"
-                />
-              </div>
-              <p className="mt-3.5 text-[15px] font-semibold text-[#09090B]">
-                Buat penawaran
-              </p>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#52525B]">
-                DealOffer tervalidasi guardrail dengan opsi link pembayaran
-                mock.
-              </p>
-            </Link>
-          </div>
-
-          <Card className="mt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F5F9] px-5 py-4">
-              <h2 className="text-[16px] font-semibold text-[#09090B]">
-                Penawaran terbaru
-              </h2>
-              <Link
-                href={`${base}/offers`}
-                className="text-[13px] font-medium text-[#2563EB] underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-[#2563EB]"
-              >
-                Lihat semua
-              </Link>
+              <span className="tabular-nums rounded-full bg-[#1F242A] px-3.5 py-1 text-[12px] font-semibold text-[#F8F000]">
+                {totalLeads} lead
+              </span>
             </div>
 
-            {recentOffers.length === 0 ? (
-              <div className="px-5 py-8 text-center">
-                <p className="text-[14px] font-medium text-[#09090B]">
-                  Belum ada penawaran
+            {totalLeads === 0 ? (
+              <div className="mt-4 flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#C8D0D8] bg-[#DDE3E8]/60 px-5 py-10 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1F242A]">
+                  <Inbox size={18} aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-[14px] font-semibold text-[#1F242A]">
+                  Pipeline masih kosong
                 </p>
-                <p className="mt-1 text-[13px] text-[#52525B]">
-                  Buat penawaran pertama atau jalankan simulator dengan opsi
-                  simpan ke database.
+                <p className="mt-1 max-w-[46ch] text-[13px] leading-relaxed text-[#525A62]">
+                  Tambahkan lead manual, impor CSV, atau jalankan simulator dengan opsi
+                  simpan ke database untuk mengisi funnel.
                 </p>
+                <Link
+                  href={`${base}/leads`}
+                  className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200]"
+                >
+                  Kelola leads
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
               </div>
             ) : (
-              <ul className="divide-y divide-[#F1F5F9]">
-                {recentOffers.map((offer) => (
-                  <li
-                    key={offer.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-[14px] font-medium text-[#09090B]">
-                        {offer.product.name}
-                        <span className="font-normal text-[#52525B]">
-                          {" "}· {offer.lead.name}
-                        </span>
-                      </p>
-                      <p className="mt-0.5 text-[12px] text-[#52525B]">
-                        {formatDate(offer.createdAt)} · diskon {offer.discountPct}%
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="tabular text-[14px] font-semibold text-[#09090B]">
-                        {formatCurrency(offer.offeredPrice, offer.product.currency)}
-                      </span>
-                      <Badge tone={offerTone(offer.status)}>{offer.status}</Badge>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <PipelineFunnelBar
+                className="mt-5 [&>div]:flex-wrap!"
+                items={funnelItems}
+                onSelect={(key) => router.push(`${base}/leads?pipeline=${encodeURIComponent(key)}`)}
+              />
             )}
-          </Card>
 
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3.5">
-            <ShieldCheck
-              size={18}
-              aria-hidden="true"
-              className="mt-0.5 shrink-0 text-[#2563EB]"
-            />
-            <p className="text-[13px] leading-relaxed text-[#1E3A8A]">
-              Guardrail aktif di backend: setiap penawaran diverifikasi terhadap
-              harga dasar, harga lantai, dan batas diskon produk di PostgreSQL
-              sebelum DealOffer disimpan.
-            </p>
+            <dl className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E5E9ED] pt-4 sm:grid-cols-4">
+              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#525A62]">Total leads</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+                  {summary.totalLeads}
+                </dd>
+              </div>
+              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#525A62]">Pemeriksaan auditor</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+                  {summary.guardrailChecks}
+                </dd>
+              </div>
+              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#525A62]">Kanal aktif</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+                  {channels.filter((c) => c.count > 0).length}
+                </dd>
+              </div>
+              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#525A62]">Aktivitas tercatat</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+                  {summary.recentActivity.total}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+            <div className="min-w-0 lg:col-span-4">
+              <StatusGaugeCard
+                className="h-full"
+                title="Guardrail Health"
+                valuePct={summary.guardrailPassRate}
+                subtitle={`${summary.guardrailChecks} pemeriksaan Fact & Price Auditor`}
+                footer={
+                  <span>
+                    Persentase draf AI yang lolos auditor tanpa temuan fakta atau harga.
+                  </span>
+                }
+              />
+            </div>
+
+            <div className="min-w-0 lg:col-span-4">
+              <ChannelDistributionCard
+                className="h-full"
+                title="Distribusi kanal"
+                channels={
+                  channels.length > 0
+                    ? channels
+                    : [{ key: "none", label: "Belum ada kanal", count: 0, pct: 0 }]
+                }
+                highlight={{
+                  label: "Kanal teratas",
+                  value: topChannel && topChannel.count > 0 ? topChannel.label : "—",
+                  description:
+                    topChannel && topChannel.count > 0
+                      ? `${topChannel.count} dari ${totalLeads} leads (${topChannel.pct}%)`
+                      : "Belum ada lead yang tercatat.",
+                }}
+              />
+            </div>
+
+            <div className="min-w-0 lg:col-span-4">
+              <DarkActivityPanel
+                className="h-full"
+                title="Aktivitas terbaru"
+                counter={`${summary.recentActivity.shown}/${summary.recentActivity.total}`}
+                items={activityItems}
+                onItemClick={(item) => {
+                  const raw = item.id.replace(/^(message|draft|offer|note)-/, "");
+                  const source = summary.recentActivity.items.find(
+                    (row) => row.id === raw
+                  );
+                  if (source) {
+                    router.push(
+                      `${base}/leads?lead=${encodeURIComponent(source.lead.id)}`
+                    );
+                  }
+                }}
+              />
+            </div>
           </div>
+
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-[#DDE3E8] px-5 py-4">
+            <div>
+              <h2 className="text-[14px] font-semibold text-[#1F242A]">
+                Butuh tinjauan cepat?
+              </h2>
+              <p className="mt-0.5 text-[12.5px] text-[#525A62]">
+                Draf AI menunggu persetujuan Anda di Approval Outbox.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`${base}/outbox`}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2E343B] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#363D45]"
+              >
+                <Inbox size={14} aria-hidden="true" />
+                Buka Outbox
+              </Link>
+              <Link
+                href={`${base}/leads`}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#F1F4F6]"
+              >
+                Lihat pipeline
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </section>
         </>
       ) : null}
     </div>

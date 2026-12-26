@@ -4,32 +4,17 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import {
+  ArrowUpRight,
   FileText,
-  Inbox,
   MessageSquare,
   Play,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { apiFetch, useAuth } from "@/components/Contexts/AuthContext";
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  Field,
-  Input,
-  PageHeader,
-  Select,
-  Spinner,
-  Textarea,
-} from "@/components/ui";
-import {
-  apiError,
-  dashBasePath,
-  formatCurrency,
-} from "@/lib/utils";
+import { Alert, Button, EmptyState, Spinner } from "@/components/ui";
+import { apiError, dashBasePath, formatCurrency } from "@/lib/utils";
 
 interface ProductRow {
   id: string;
@@ -71,6 +56,7 @@ interface RunState {
   result: SimResult;
   currency: string;
   productName: string;
+  maxDiscountPct: number;
 }
 
 const PRESETS = [
@@ -96,6 +82,74 @@ const PRESETS = [
   },
 ] as const;
 
+const INTENT_LABELS: Record<string, string> = {
+  interested: "Tertarik",
+  price: "Tanya harga",
+  objection: "Bantahan / nego",
+  close: "Siap bayar",
+  not_now: "Tunda",
+  question: "Pertanyaan",
+  opt_out: "Berhenti",
+  other: "Lainnya",
+};
+
+function Gauge({
+  pct,
+  value,
+  label,
+  tone,
+}: {
+  pct: number;
+  value: string;
+  label: string;
+  tone: "yellow" | "red";
+}) {
+  const arc = 251.33;
+  const clamped = Math.min(100, Math.max(0, pct));
+  const color = tone === "red" ? "#B91C1C" : "#F8F000";
+  return (
+    <div className="flex flex-col items-center">
+      <svg
+        viewBox="0 0 200 118"
+        className="h-auto w-[200px] max-w-full"
+        role="img"
+        aria-label={`${label}: ${value}`}
+      >
+        <path
+          d="M 20 100 A 80 80 0 0 1 180 100"
+          fill="none"
+          stroke="#2E343B"
+          strokeWidth="14"
+          strokeLinecap="round"
+          opacity="0.18"
+        />
+        <path
+          d="M 20 100 A 80 80 0 0 1 180 100"
+          fill="none"
+          stroke={color}
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeDasharray={`${(arc * clamped) / 100} ${arc}`}
+          className="transition-all duration-500"
+        />
+        <text
+          x="100"
+          y="84"
+          textAnchor="middle"
+          className="tabular-nums"
+          fill="#1F242A"
+          fontSize="30"
+          fontWeight="700"
+          letterSpacing="-1"
+        >
+          {value}
+        </text>
+      </svg>
+      <p className="-mt-1 text-center text-[12px] font-semibold text-[#525A62]">{label}</p>
+    </div>
+  );
+}
+
 export default function SimulatorPage() {
   const params = useParams<{ orgslug: string }>();
   const orgslug = params.orgslug;
@@ -116,7 +170,7 @@ export default function SimulatorPage() {
     "Harga masih tinggi, bisa diskon 20% buat tim kami?"
   );
   const [discount, setDiscount] = useState(20);
-  const [persist, setPersist] = useState(false);
+  const [persist, setPersist] = useState(true);
 
   const [running, setRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
@@ -182,7 +236,6 @@ export default function SimulatorPage() {
       });
       if (!res.ok) {
         setRunError(await apiError(res, "Simulasi gagal dijalankan."));
-        setRun(null);
         return;
       }
       const data = (await res.json()) as SimResult;
@@ -190,34 +243,53 @@ export default function SimulatorPage() {
         result: data,
         currency: selectedProduct.currency,
         productName: selectedProduct.name,
+        maxDiscountPct: selectedProduct.maxDiscountPct,
       });
     } catch {
       setRunError("Tidak dapat terhubung ke server. Coba lagi.");
-      setRun(null);
     } finally {
       setRunning(false);
     }
   }
 
   return (
-    <div>
-      <PageHeader
-        title="Simulator dealing"
-        description="Uji balasan prospek terhadap produk nyata di PostgreSQL. Klasifikasi niat deterministik berjalan lebih dulu, lalu LLM fallback bila tersedia; Fact & Price Auditor memeriksa klaim sebelum draf lolos."
-      />
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+            Dealing Brain Console
+          </p>
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+            Simulator dealing
+          </h1>
+          <p className="mt-1.5 max-w-[66ch] text-[14px] leading-relaxed text-[#525A62]">
+            Uji pesan prospek terhadap produk nyata di PostgreSQL. Klasifikasi intent
+            deterministik berjalan lebih dulu, lalu Fact &amp; Price Auditor memeriksa
+            klaim dan harga sebelum draf lolos.
+          </p>
+        </div>
+      </header>
 
       {!canRun ? (
-        <Alert tone="info" className="mt-6">
-          Peran Viewer tidak dapat menjalankan simulasi. Masuk sebagai Operator,
-          Admin, atau Owner untuk menguji dealing.
+        <Alert
+          tone="info"
+          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+        >
+          Peran Viewer tidak dapat menjalankan simulasi. Masuk sebagai Operator, Admin,
+          atau Owner untuk menguji dealing.
         </Alert>
       ) : null}
 
       {loadError ? (
-        <Alert className="mt-6">
+        <Alert className="rounded-[16px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{loadError}</span>
-            <Button size="sm" variant="secondary" onClick={() => setReload((n) => n + 1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => setReload((n) => n + 1)}
+            >
               Coba lagi
             </Button>
           </div>
@@ -225,88 +297,130 @@ export default function SimulatorPage() {
       ) : null}
 
       {loading ? (
-        <div className="mt-10">
+        <div className="py-16">
           <Spinner label="Memuat produk…" />
         </div>
       ) : !loadError && products.length === 0 ? (
-        <div className="mt-7">
-          <EmptyState
-            icon={<FileText size={18} aria-hidden="true" />}
-            title="Belum ada produk aktif"
-            description="Simulator membutuhkan minimal satu produk aktif dengan guardrail harga. Tambahkan produk terlebih dahulu."
-            action={
-              <Link
-                href={`${base}/products`}
-                className="inline-flex h-10 items-center rounded-lg bg-[#2563EB] px-4 text-[14px] font-medium text-white transition-colors hover:bg-[#1D4ED8]"
-              >
-                Kelola produk
-              </Link>
-            }
-          />
-        </div>
+        <EmptyState
+          icon={<FileText size={18} aria-hidden="true" />}
+          title="Belum ada produk aktif"
+          description="Simulator membutuhkan minimal satu produk aktif dengan guardrail harga. Tambahkan produk terlebih dahulu."
+          action={
+            <Link
+              href={`${base}/products`}
+              className="inline-flex h-10 items-center rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200]"
+            >
+              Kelola produk
+            </Link>
+          }
+        />
       ) : !loadError ? (
-        <div className="mt-7 grid gap-6 lg:grid-cols-12">
-          <Card className="p-5 sm:p-6 lg:col-span-6">
-            <form onSubmit={handleRun} className="space-y-5">
-              {runError ? <Alert>{runError}</Alert> : null}
+        <div className="grid gap-4 lg:grid-cols-12">
+          <section className="rounded-[22px] bg-[#2E343B] p-5 text-white sm:p-6 lg:col-span-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#363D45] text-[#F8F000]">
+                  <Sparkles size={15} aria-hidden="true" />
+                </span>
+                Pesan prospek
+              </h2>
+              {selectedProduct ? (
+                <span className="hidden rounded-full bg-[#363D45] px-3 py-1 text-[11px] font-medium text-[#CBD5E1] sm:inline-flex">
+                  {selectedProduct.sku}
+                </span>
+              ) : null}
+            </div>
 
-              <Field
-                label="Produk"
-                htmlFor="sim-product"
-                hint={
-                  selectedProduct
-                    ? `Harga dasar ${formatCurrency(selectedProduct.basePrice, selectedProduct.currency)} · lantai ${formatCurrency(selectedProduct.minPrice, selectedProduct.currency)} · diskon maks ${selectedProduct.maxDiscountPct}%`
-                    : undefined
-                }
-              >
-                <Select
-                  id="sim-product"
-                  value={productId}
-                  onChange={(e) => setProductId(e.target.value)}
-                  disabled={!canRun}
+            <form onSubmit={handleRun} className="mt-5 space-y-5">
+              {runError ? (
+                <div
+                  role="alert"
+                  className="rounded-[16px] bg-[#FEE2E2] px-3.5 py-2.5 text-[13px] text-[#991B1B]"
                 >
-                  {products.map((product) => (
-                    <option key={product.id} value={product.id}>
-                      {product.name} ({product.sku})
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+                  {runError}
+                </div>
+              ) : null}
 
-              <Field label="Nama prospek" htmlFor="sim-lead">
-                <Input
-                  id="sim-lead"
-                  value={leadName}
-                  maxLength={200}
-                  onChange={(e) => setLeadName(e.target.value)}
-                  disabled={!canRun}
-                  placeholder="Budi"
-                />
-              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="sim-product"
+                    className="text-[12px] font-medium text-[#CBD5E1]"
+                  >
+                    Produk
+                  </label>
+                  <select
+                    id="sim-product"
+                    value={productId}
+                    onChange={(e) => setProductId(e.target.value)}
+                    disabled={!canRun}
+                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#363D45] px-4 text-[13.5px] text-white focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                  >
+                    {products.map((product) => (
+                      <option key={product.id} value={product.id}>
+                        {product.name} ({product.sku})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="sim-lead"
+                    className="text-[12px] font-medium text-[#CBD5E1]"
+                  >
+                    Nama prospek
+                  </label>
+                  <input
+                    id="sim-lead"
+                    value={leadName}
+                    maxLength={200}
+                    disabled={!canRun}
+                    onChange={(e) => setLeadName(e.target.value)}
+                    placeholder="Budi"
+                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#363D45] px-4 text-[13.5px] text-white placeholder:text-[#9CA3AF] focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                  />
+                </div>
+              </div>
+
+              {selectedProduct ? (
+                <p className="rounded-[14px] bg-[#363D45] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#CBD5E1]">
+                  Harga dasar{" "}
+                  <span className="tabular-nums font-semibold text-white">
+                    {formatCurrency(selectedProduct.basePrice, selectedProduct.currency)}
+                  </span>{" "}
+                  · lantai{" "}
+                  <span className="tabular-nums font-semibold text-white">
+                    {formatCurrency(selectedProduct.minPrice, selectedProduct.currency)}
+                  </span>{" "}
+                  · diskon maks{" "}
+                  <span className="tabular-nums font-semibold text-white">
+                    {selectedProduct.maxDiscountPct}%
+                  </span>
+                </p>
+              ) : null}
 
               <div>
                 <div className="flex items-baseline justify-between gap-2">
                   <label
                     htmlFor="sim-message"
-                    className="text-[13px] font-medium text-[#3F3F46]"
+                    className="text-[12px] font-medium text-[#CBD5E1]"
                   >
-                    Pesan prospek
+                    Pesan masuk
                   </label>
-                  <span className="text-[12px] text-[#71717A]">
+                  <span className="tabular-nums text-[11px] text-[#9CA3AF]">
                     {message.length}/8000
                   </span>
                 </div>
-                <div className="mt-1.5">
-                  <Textarea
-                    id="sim-message"
-                    rows={4}
-                    required
-                    maxLength={8000}
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    disabled={!canRun}
-                  />
-                </div>
+                <textarea
+                  id="sim-message"
+                  rows={4}
+                  required
+                  maxLength={8000}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  disabled={!canRun}
+                  className="mt-1.5 w-full rounded-[18px] border border-white/10 bg-[#363D45] px-4 py-3 text-[14px] leading-relaxed text-white placeholder:text-[#9CA3AF] focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                />
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {PRESETS.map((preset) => (
                     <button
@@ -317,7 +431,7 @@ export default function SimulatorPage() {
                         setMessage(preset.message);
                         setDiscount(preset.discount);
                       }}
-                      className="inline-flex h-9 items-center justify-center rounded-lg bg-[#F4F4F5] px-2.5 text-[13px] font-medium text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 items-center justify-center rounded-full bg-[#363D45] px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#3E464F] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {preset.label}
                     </button>
@@ -329,11 +443,11 @@ export default function SimulatorPage() {
                 <div className="flex items-center justify-between gap-3">
                   <label
                     htmlFor="sim-discount"
-                    className="text-[13px] font-medium text-[#3F3F46]"
+                    className="text-[12px] font-medium text-[#CBD5E1]"
                   >
                     Permintaan diskon
                   </label>
-                  <span className="tabular-nums text-[16px] font-semibold text-[#2563EB]">
+                  <span className="tabular-nums text-[17px] font-semibold text-[#F8F000]">
                     {discount}%
                   </span>
                 </div>
@@ -346,170 +460,229 @@ export default function SimulatorPage() {
                   value={discount}
                   disabled={!canRun}
                   onChange={(e) => setDiscount(Number(e.target.value))}
-                  className="mt-2 h-2 w-full cursor-pointer accent-[#2563EB] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="accent-[#F8F000] mt-2 h-2 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 />
-                <div className="tabular-nums mt-1 flex justify-between text-[12px] text-[#52525B]">
+                <div className="tabular-nums mt-1 flex justify-between text-[11px] text-[#9CA3AF]">
                   <span>0%</span>
                   <span>15%</span>
                   <span>30%</span>
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 rounded-lg border border-[#F1F5F9] bg-[#FAFAFA] p-3 text-[13px] leading-relaxed text-[#3F3F46]">
+              <label className="flex items-start gap-2.5 rounded-[16px] bg-[#363D45] p-3.5 text-[13px] leading-relaxed text-white">
                 <input
                   type="checkbox"
                   checked={persist}
                   disabled={!canRun}
                   onChange={(e) => setPersist(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1] accent-[#2563EB]"
+                  className="accent-[#F8F000] mt-0.5 h-4 w-4 shrink-0 rounded border-white/20"
                 />
                 <span>
                   Simpan ke database
-                  <span className="mt-0.5 block text-[12px] text-[#52525B]">
-                    Membuat Lead, ConversationMessage, OutboundDraft, dan
-                    DealOffer jika lolos audit.
+                  <span className="mt-0.5 block text-[12px] text-[#CBD5E1]">
+                    Membuat Lead, ConversationMessage, OutboundDraft, dan DealOffer
+                    jika lolos audit. Nonaktifkan untuk uji cepat tanpa menyimpan.
                   </span>
                 </span>
               </label>
 
-              <Button type="submit" disabled={running || !canRun} className="h-11 w-full">
+              <button
+                type="submit"
+                disabled={running || !canRun}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#F8F000] text-[14px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:cursor-not-allowed disabled:opacity-50"
+              >
                 <Play size={15} aria-hidden="true" />
                 {running ? "Menjalankan simulasi…" : "Jalankan simulasi"}
-              </Button>
+              </button>
             </form>
-          </Card>
+          </section>
 
-          <div className="lg:col-span-6">
-            <Card className="p-5 sm:p-6 lg:sticky lg:top-6">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="text-[16px] font-semibold text-[#09090B]">
-                  Hasil simulasi
-                </h2>
-                {run ? (
-                  <span className="truncate text-[12px] text-[#52525B]">
-                    {run.productName}
-                  </span>
-                ) : null}
+          <section className="rounded-[22px] bg-[#DDE3E8] p-5 sm:p-6 lg:col-span-6">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                Hasil simulasi
+              </h2>
+              {run ? (
+                <span className="truncate rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#525A62]">
+                  {run.productName}
+                </span>
+              ) : null}
+            </div>
+
+            {!run ? (
+              <div className="mt-5">
+                <EmptyState
+                  icon={<MessageSquare size={18} aria-hidden="true" />}
+                  title="Belum ada hasil"
+                  description="Pilih produk, tulis pesan prospek, lalu jalankan simulasi untuk melihat intent, tahap negosiasi, guardrail harga, dan draf yang diaudit."
+                />
               </div>
-
-              {!run ? (
-                <div className="mt-5">
-                  <EmptyState
-                    icon={<MessageSquare size={18} aria-hidden="true" />}
-                    title="Belum ada hasil"
-                    description="Pilih produk, tulis pesan prospek, lalu jalankan simulasi untuk melihat intent, tahap negosiasi, guardrail harga, dan draf yang diaudit."
-                  />
+            ) : (
+              <div className="mt-4 space-y-4">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded-full bg-[#1F242A] px-2.5 py-1 text-[11px] font-semibold text-white">
+                    Intent: {INTENT_LABELS[run.result.intent] ?? run.result.intent}
+                  </span>
+                  <span className="rounded-full bg-[#E5E9ED] px-2.5 py-1 text-[11px] font-semibold text-[#4B5563]">
+                    Tahap: {run.result.stage}
+                  </span>
+                  <span
+                    className={
+                      run.result.draft.requiresHitl
+                        ? "rounded-full bg-[#F8F000] px-2.5 py-1 text-[11px] font-semibold text-[#1F242A]"
+                        : "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                    }
+                  >
+                    {run.result.draft.requiresHitl ? "Wajib HITL" : "Tanpa HITL"}
+                  </span>
+                  <span
+                    className={
+                      run.result.priceCheck.allowed
+                        ? "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                        : "rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]"
+                    }
+                  >
+                    {run.result.priceCheck.allowed
+                      ? "Guardrail lolos"
+                      : "Guardrail menolak"}
+                  </span>
+                  <span
+                    className={
+                      run.result.audit.passed
+                        ? "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                        : "rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]"
+                    }
+                  >
+                    {run.result.audit.passed ? "Auditor lulus" : "Auditor mencatat temuan"}
+                  </span>
                 </div>
-              ) : (
-                <div className="mt-4 space-y-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone="info">Intent: {run.result.intent}</Badge>
-                    <Badge tone="neutral">Tahap: {run.result.stage}</Badge>
-                    <Badge tone={run.result.draft.requiresHitl ? "warning" : "success"}>
-                      {run.result.draft.requiresHitl ? "Wajib HITL" : "Tanpa HITL"}
-                    </Badge>
-                    <Badge tone={run.result.priceCheck.allowed ? "success" : "danger"}>
-                      {run.result.priceCheck.allowed
-                        ? "Guardrail lolos"
-                        : "Guardrail menolak"}
-                    </Badge>
-                    <Badge tone={run.result.audit.passed ? "success" : "warning"}>
-                      {run.result.audit.passed ? "Auditor lulus" : "Auditor mencatat temuan"}
-                    </Badge>
-                  </div>
 
-                  <div>
-                    <p className="text-[13px] font-medium text-[#3F3F46]">
-                      Draf balasan AI
-                    </p>
-                    <div className="mt-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-[14px] leading-relaxed whitespace-pre-wrap text-[#09090B]">
-                      {run.result.draft.body}
-                    </div>
-                  </div>
+                <section className="rounded-[18px] bg-white p-4">
+                  <p className="text-[11px] font-semibold tracking-[0.1em] text-[#525A62] uppercase">
+                    Draf balasan AI
+                  </p>
+                  <p className="mt-2 text-[14px] leading-relaxed whitespace-pre-wrap text-[#1F242A]">
+                    {run.result.draft.body}
+                  </p>
+                </section>
 
-                  <div className="border-t border-[#F1F5F9] pt-4">
-                    <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#3F3F46]">
+                <section className="grid gap-3 sm:grid-cols-2">
+                  <div className="flex flex-col items-center justify-center rounded-[18px] bg-white p-3">
+                    <Gauge
+                      pct={
+                        run.result.priceCheck.allowed
+                          ? Math.min(
+                              100,
+                              Math.max(
+                                8,
+                                (run.result.priceCheck.discountPct /
+                                  Math.max(run.maxDiscountPct, 1)) *
+                                  100
+                              )
+                            )
+                          : 100
+                      }
+                      value={`${run.result.priceCheck.discountPct}%`}
+                      label={
+                        run.result.priceCheck.allowed
+                          ? "Diskon dalam batas guardrail"
+                          : "Diskon melewati guardrail"
+                      }
+                      tone={run.result.priceCheck.allowed ? "yellow" : "red"}
+                    />
+                  </div>
+                  <div className="rounded-[18px] bg-white p-4">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1F242A]">
                       {run.result.priceCheck.allowed ? (
-                        <ShieldCheck size={15} aria-hidden="true" className="text-[#047857]" />
+                        <ShieldCheck size={15} aria-hidden="true" className="text-[#2D4711]" />
                       ) : (
-                        <ShieldAlert size={15} aria-hidden="true" className="text-[#B91C1C]" />
+                        <ShieldAlert size={15} aria-hidden="true" className="text-[#991B1B]" />
                       )}
                       Guardrail harga
                     </p>
-                    <dl className="mt-2.5 grid grid-cols-2 gap-3 text-[13px]">
-                      <div className="rounded-lg bg-[#FAFAFA] px-3 py-2">
-                        <dt className="text-[12px] text-[#52525B]">Harga ditawarkan</dt>
-                        <dd className="tabular-nums mt-0.5 font-medium text-[#09090B]">
+                    <dl className="mt-3 space-y-2 text-[12.5px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-[#525A62]">Harga ditawarkan</dt>
+                        <dd className="tabular-nums font-semibold text-[#1F242A]">
                           {formatCurrency(run.result.priceCheck.offeredPrice, run.currency)}
                         </dd>
                       </div>
-                      <div className="rounded-lg bg-[#FAFAFA] px-3 py-2">
-                        <dt className="text-[12px] text-[#52525B]">Diskon diminta</dt>
-                        <dd className="tabular-nums mt-0.5 font-medium text-[#09090B]">
-                          {run.result.priceCheck.discountPct}%
+                      <div className="flex items-center justify-between gap-2">
+                        <dt className="text-[#525A62]">Batas diskon produk</dt>
+                        <dd className="tabular-nums font-semibold text-[#1F242A]">
+                          {run.maxDiscountPct}%
                         </dd>
                       </div>
                     </dl>
                     {run.result.priceCheck.reason ? (
-                      <Alert className="mt-3">{run.result.priceCheck.reason}</Alert>
+                      <p className="mt-2.5 rounded-[12px] bg-[#FEE2E2] px-3 py-2 text-[12px] leading-relaxed text-[#991B1B]">
+                        {run.result.priceCheck.reason}
+                      </p>
                     ) : null}
                   </div>
+                </section>
 
-                  <div className="border-t border-[#F1F5F9] pt-4">
-                    <p className="text-[13px] font-medium text-[#3F3F46]">
-                      Fact &amp; Price Auditor
+                <section className="rounded-[18px] bg-white p-4">
+                  <p className="text-[12px] font-semibold text-[#1F242A]">
+                    Fact &amp; Price Auditor
+                  </p>
+                  {run.result.audit.passed ? (
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#2D4711]">
+                      Semua klaim sesuai deskripsi dan fakta terverifikasi produk.
                     </p>
-                    {run.result.audit.passed ? (
-                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#047857]">
-                        Semua klaim sesuai deskripsi dan fakta terverifikasi
-                        produk.
-                      </p>
-                    ) : (
-                      <ul className="mt-1.5 space-y-1.5">
-                        {run.result.audit.notes.map((note) => (
-                          <li
-                            key={note}
-                            className="flex gap-2 text-[13px] leading-relaxed text-[#92400E]"
-                          >
-                            <span aria-hidden="true">•</span>
-                            <span>{note}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-
-                  {run.result.leadId || run.result.draftId || run.result.offerId ? (
-                    <div className="rounded-lg border border-[#F1F5F9] bg-[#FAFAFA] p-3.5">
-                      <p className="flex items-center gap-1.5 text-[13px] font-medium text-[#3F3F46]">
-                        <Inbox size={15} aria-hidden="true" />
-                        Tersimpan ke database
-                      </p>
-                      <dl className="mt-2 space-y-1 font-mono text-[12px] break-all text-[#52525B]">
-                        {run.result.leadId ? (
-                          <div>lead: {run.result.leadId}</div>
-                        ) : null}
-                        {run.result.draftId ? (
-                          <div>draft: {run.result.draftId}</div>
-                        ) : null}
-                        {run.result.offerId ? (
-                          <div>offer: {run.result.offerId}</div>
-                        ) : null}
-                      </dl>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <Link
-                          href={`${base}/offers`}
-                          className="text-[13px] font-medium text-[#2563EB] underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-[#2563EB]"
+                  ) : (
+                    <ul className="mt-1.5 space-y-1.5">
+                      {run.result.audit.notes.map((note) => (
+                        <li
+                          key={note}
+                          className="flex gap-2 text-[12.5px] leading-relaxed text-[#991B1B]"
                         >
-                          Lihat penawaran
-                        </Link>
-                      </div>
+                          <span aria-hidden="true">•</span>
+                          <span>{note}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+
+                {run.result.leadId || run.result.draftId || run.result.offerId ? (
+                  <section className="rounded-[18px] bg-[#2E343B] p-4 text-white">
+                    <p className="text-[12px] font-semibold text-[#F8F000]">
+                      Tersimpan ke database
+                    </p>
+                    <dl className="mt-2 space-y-1 font-mono text-[11.5px] break-all text-[#CBD5E1]">
+                      {run.result.leadId ? <div>lead: {run.result.leadId}</div> : null}
+                      {run.result.draftId ? <div>draft: {run.result.draftId}</div> : null}
+                      {run.result.offerId ? <div>offer: {run.result.offerId}</div> : null}
+                    </dl>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Link
+                        href={`${base}/outbox`}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                      >
+                        Buka Outbox
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href={`${base}/leads`}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                      >
+                        Lihat lead
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href={`${base}/offers`}
+                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                      >
+                        Lihat penawaran
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </Link>
                     </div>
-                  ) : null}
-                </div>
-              )}
-            </Card>
-          </div>
+                  </section>
+                ) : null}
+              </div>
+            )}
+          </section>
         </div>
       ) : null}
     </div>

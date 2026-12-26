@@ -32,6 +32,7 @@ export async function POST(request: Request, context: Context) {
       const offer = result.audit.passed && result.stage !== "end" && (result.intent === "close" || result.intent === "objection" || input.requestedDiscountPct > 0)
         ? await tx.dealOffer.create({data: {leadId: lead.id, productId: product.id, offeredPrice: result.priceCheck.offeredPrice, discountPct: result.priceCheck.discountPct, auditorPassed: true}})
         : null;
+      if (offer) await tx.outboundDraft.update({ where: { id: draft.id }, data: { offerId: offer.id } });
       return {leadId: lead.id, draftId: draft.id, offerId: offer?.id ?? null};
     }, {isolationLevel: "Serializable"});
     return Response.json({...result, ...saved}, {status: 201});

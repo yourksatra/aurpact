@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
-import { ExternalLink, FileText, Plus } from "lucide-react";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  FileText,
+  Plus,
+  RefreshCw,
+  TimerOff,
+  Wallet,
+} from "lucide-react";
 import { apiFetch, useAuth } from "@/components/Contexts/AuthContext";
 import {
   Alert,
-  Badge,
   Button,
-  Card,
   EmptyState,
   Field,
   Input,
   Modal,
-  PageHeader,
   Select,
   Spinner,
 } from "@/components/ui";
 import {
   apiError,
+  cn,
   dashBasePath,
   formatCurrency,
   formatDate,
@@ -44,15 +51,30 @@ interface OfferRow {
   status: string;
   createdAt: string;
   product: { name: string; currency: string };
-  lead: { name: string };
+  lead: { id?: string; name: string };
 }
 
-function offerTone(status: string): "neutral" | "info" | "success" | "warning" | "danger" {
-  if (status === "paid") return "success";
-  if (status === "approved") return "info";
-  if (status === "expired") return "neutral";
-  if (status === "pending") return "warning";
-  return "neutral";
+const STATUS_STYLES: Record<string, string> = {
+  paid: "bg-[#DDF2B5] text-[#2D4711]",
+  approved: "bg-[#F8F000] text-[#1F242A]",
+  pending: "bg-[#E5E9ED] text-[#4B5563]",
+  expired: "bg-[#FEE2E2] text-[#991B1B]",
+};
+
+const STATUS_LABELS: Record<string, string> = {
+  paid: "Lunas",
+  approved: "Disetujui",
+  pending: "Menunggu",
+  expired: "Kedaluwarsa",
+};
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 export default function OffersPage() {
@@ -62,68 +84,78 @@ export default function OffersPage() {
   const base = dashBasePath(pathname, orgslug);
   const { session } = useAuth();
   const membership = session?.workspaces.find((w) => w.slug === orgslug);
-  const canEdit = Boolean(membership && membership.role !== "viewer");
+  const role = membership?.role ?? "viewer";
+  const canEdit = role !== "viewer";
+  const canSimulate = role === "owner" || role === "admin";
 
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [offers, setOffers] = useState<OfferRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [acting, setActing] = useState<string | null>(null);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [productId, setProductId] = useState("");
   const [leadName, setLeadName] = useState("");
   const [discount, setDiscount] = useState(0);
-  const [createPaymentLink, setCreatePaymentLink] = useState(false);
+  const [createPaymentLink, setCreatePaymentLink] = useState(true);
   const [offerError, setOfferError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
+  const loadData = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     setLoadError(null);
-
-    (async () => {
-      try {
-        const [productsRes, offersRes] = await Promise.all([
-          apiFetch(`/api/orgs/${orgslug}/products`, {
-            signal: controller.signal,
-          }),
-          apiFetch(`/api/orgs/${orgslug}/offers`, {
-            signal: controller.signal,
-          }),
-        ]);
-        if (!productsRes.ok) {
-          throw new Error(await apiError(productsRes, "Gagal memuat produk."));
-        }
-        if (!offersRes.ok) {
-          throw new Error(await apiError(offersRes, "Gagal memuat penawaran."));
-        }
-        const productData = (await productsRes.json()) as { products: ProductRow[] };
-        const offerData = (await offersRes.json()) as { offers: OfferRow[] };
-        if (!active) return;
-        const activeProducts = (productData.products ?? []).filter((p) => p.active);
-        setProducts(activeProducts);
-        setOffers(offerData.offers ?? []);
-        setProductId((current) =>
-          activeProducts.some((p) => p.id === current)
-            ? current
-            : (activeProducts[0]?.id ?? "")
-        );
-      } catch (err) {
-        if (!active || (err instanceof Error && err.name === "AbortError")) return;
-        setLoadError(err instanceof Error ? err.message : "Gagal memuat penawaran.");
-      } finally {
-        if (active) setLoading(false);
+    try {
+      const [productsRes, offersRes] = await Promise.all([
+        apiFetch(`/api/orgs/${orgslug}/products`, { signal }),
+        apiFetch(`/api/orgs/${orgslug}/offers`, { signal }),
+      ]);
+      if (!productsRes.ok) {
+        throw new Error(await apiError(productsRes, "Gagal memuat produk."));
       }
-    })();
+      if (!offersRes.ok) {
+        throw new Error(await apiError(offersRes, "Gagal memuat penawaran."));
+      }
+      const productData = (await productsRes.json()) as { products: ProductRow[] };
+      const offerData = (await offersRes.json()) as { offers: OfferRow[] };
+      const activeProducts = (productData.products ?? []).filter((p) => p.active);
+      setProducts(activeProducts);
+      setOffers(offerData.offers ?? []);
+      setProductId((current) =>
+        activeProducts.some((p) => p.id === current)
+          ? current
+          : (activeProducts[0]?.id ?? "")
+      );
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      setLoadError(err instanceof Error ? err.message : "Gagal memuat penawaran.");
+    } finally {
+      setLoading(false);
+    }
+  }, [orgslug]);
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [orgslug, reload]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void loadData(controller.signal);
+    return () => controller.abort();
+  }, [loadData, reload]);
+
+  const counts = useMemo(() => {
+    const base: Record<string, number> = { pending: 0, approved: 0, paid: 0, expired: 0 };
+    for (const offer of offers) base[offer.status] = (base[offer.status] ?? 0) + 1;
+    return base;
+  }, [offers]);
+
+  const paidTotal = useMemo(
+    () =>
+      offers
+        .filter((offer) => offer.status === "paid")
+        .reduce((sum, offer) => sum + offer.offeredPrice, 0),
+    [offers]
+  );
 
   const selectedProduct = products.find((p) => p.id === productId) ?? null;
   const previewPrice = selectedProduct
@@ -143,7 +175,7 @@ export default function OffersPage() {
     );
     setLeadName("");
     setDiscount(0);
-    setCreatePaymentLink(false);
+    setCreatePaymentLink(true);
     setOfferError(null);
     setModalOpen(true);
   }
@@ -169,13 +201,8 @@ export default function OffersPage() {
         return;
       }
       setModalOpen(false);
-      const refreshed = await apiFetch(`/api/orgs/${orgslug}/offers`);
-      if (refreshed.ok) {
-        const data = (await refreshed.json()) as { offers: OfferRow[] };
-        setOffers(data.offers ?? []);
-      } else {
-        setReload((n) => n + 1);
-      }
+      setNotice("Penawaran baru berhasil dibuat.");
+      await loadData();
     } catch {
       setOfferError("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
@@ -183,33 +210,114 @@ export default function OffersPage() {
     }
   }
 
+  async function runOfferAction(
+    offer: OfferRow,
+    action: "approve" | "expire" | "regenerate_payment_link" | "simulate_payment"
+  ) {
+    if (acting) return;
+    setActionError(null);
+    setNotice(null);
+    setActing(`${offer.id}:${action}`);
+    try {
+      const res = await apiFetch(`/api/orgs/${orgslug}/offers/${offer.id}`, {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action }),
+      });
+      if (!res.ok) {
+        setActionError(await apiError(res, "Aksi penawaran gagal."));
+        return;
+      }
+      const messages: Record<typeof action, string> = {
+        approve: "Penawaran disetujui dan link pembayaran siap.",
+        expire: "Penawaran ditandai kedaluwarsa.",
+        regenerate_payment_link: "Link pembayaran berhasil dibuat ulang.",
+        simulate_payment:
+          "Pembayaran mock diterima. Penawaran berstatus Lunas dan lead otomatis Menang.",
+      };
+      setNotice(messages[action]);
+      await loadData();
+    } catch {
+      setActionError("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setActing(null);
+    }
+  }
+
+  async function copyPaymentLink(offer: OfferRow) {
+    if (!offer.paymentUrl) return;
+    try {
+      await navigator.clipboard.writeText(offer.paymentUrl);
+      setNotice(`Link pembayaran ${offer.lead.name} disalin ke clipboard.`);
+    } catch {
+      setActionError("Browser menolak akses clipboard. Buka link untuk menyalin manual.");
+    }
+  }
+
   return (
-    <div>
-      <PageHeader
-        title="Penawaran"
-        description="Setiap DealOffer tervalidasi terhadap harga dasar, harga lantai, dan batas diskon produk sebelum disimpan. Link pembayaran memakai MockPaymentAdapter di Phase 1."
-        actions={
-          canEdit ? (
-            <Button onClick={openCreate} disabled={products.length === 0}>
-              <Plus size={16} aria-hidden="true" />
-              Buat penawaran
-            </Button>
-          ) : null
-        }
-      />
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+            Guardrail &amp; pembayaran
+          </p>
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+            Penawaran
+          </h1>
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+            Setiap DealOffer tervalidasi terhadap harga dasar, harga lantai, dan batas
+            diskon produk. Setujui penawaran, salin link bayar, lalu uji pelunasan lewat
+            simulasi webhook mock.
+          </p>
+        </div>
+        {canEdit ? (
+          <Button
+            onClick={openCreate}
+            disabled={products.length === 0}
+            className="rounded-full bg-[#F8F000] text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+          >
+            <Plus size={16} aria-hidden="true" />
+            Buat penawaran
+          </Button>
+        ) : null}
+      </header>
 
       {!canEdit ? (
-        <Alert tone="info" className="mt-6">
+        <Alert
+          tone="info"
+          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+        >
           Peran Viewer hanya dapat melihat daftar penawaran.
+        </Alert>
+      ) : !canSimulate ? (
+        <Alert
+          tone="info"
+          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+        >
+          Aksi <strong>Simulasi Bayar</strong> hanya tersedia untuk Owner atau Admin.
+          Anda tetap dapat membuat, menyetujui, dan kedaluwarsakan penawaran.
         </Alert>
       ) : null}
 
+      {notice ? (
+        <Alert
+          tone="success"
+          className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]"
+        >
+          {notice}
+        </Alert>
+      ) : null}
+      {actionError ? <Alert className="rounded-[16px]">{actionError}</Alert> : null}
+
       {canEdit && !loading && products.length === 0 && !loadError ? (
-        <Alert tone="info" className="mt-6">
+        <Alert
+          tone="info"
+          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+        >
           Belum ada produk aktif.{" "}
           <Link
             href={`${base}/products`}
-            className="font-medium underline underline-offset-2"
+            className="font-semibold underline underline-offset-4"
           >
             Tambahkan produk terlebih dahulu
           </Link>{" "}
@@ -218,91 +326,225 @@ export default function OffersPage() {
       ) : null}
 
       {loadError ? (
-        <Alert className="mt-6">
+        <Alert className="rounded-[16px]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span>{loadError}</span>
-            <Button size="sm" variant="secondary" onClick={() => setReload((n) => n + 1)}>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="rounded-full"
+              onClick={() => setReload((n) => n + 1)}
+            >
               Coba lagi
             </Button>
           </div>
         </Alert>
       ) : null}
 
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        {(
+          [
+            ["Menunggu", counts.pending, "bg-white"],
+            ["Disetujui", counts.approved, "bg-[#F8F000]"],
+            ["Lunas", counts.paid, "bg-[#DDF2B5]"],
+            ["Kedaluwarsa", counts.expired, "bg-[#FEE2E2]"],
+          ] as const
+        ).map(([label, count, tone]) => (
+          <div key={label} className={cn("rounded-[22px] p-4", tone)}>
+            <p className="text-[12px] font-medium text-[#525A62]">{label}</p>
+            <p className="tabular-nums mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.03em] text-[#1F242A]">
+              {count}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {paidTotal > 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[22px] bg-[#2E343B] px-5 py-4 text-white">
+          <span className="text-[13px] text-[#CBD5E1]">Total nilai penawaran lunas</span>
+          <span className="tabular-nums text-[20px] font-semibold tracking-[-0.02em] text-[#F8F000]">
+            {formatCurrency(paidTotal, "IDR")}
+          </span>
+        </div>
+      ) : null}
+
       {loading ? (
-        <div className="mt-10">
+        <div className="py-16">
           <Spinner label="Memuat penawaran…" />
         </div>
       ) : !loadError && offers.length === 0 ? (
-        <div className="mt-7">
-          <EmptyState
-            icon={<FileText size={18} aria-hidden="true" />}
-            title="Belum ada penawaran"
-            description="Buat DealOffer terkunci guardrail untuk prospek, atau jalankan simulator dengan opsi simpan ke database."
-            action={
-              canEdit && products.length > 0 ? (
-                <Button onClick={openCreate}>
-                  <Plus size={16} aria-hidden="true" />
-                  Buat penawaran pertama
-                </Button>
-              ) : null
-            }
-          />
-        </div>
+        <EmptyState
+          icon={<FileText size={18} aria-hidden="true" />}
+          title="Belum ada penawaran"
+          description="Buat DealOffer terkunci guardrail untuk prospek, atau jalankan simulator dengan opsi simpan ke database."
+          action={
+            canEdit && products.length > 0 ? (
+              <Button
+                onClick={openCreate}
+                className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200]"
+              >
+                <Plus size={16} aria-hidden="true" />
+                Buat penawaran pertama
+              </Button>
+            ) : null
+          }
+        />
       ) : !loadError ? (
-        <Card className="mt-6 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] border-collapse text-left text-[14px]">
-              <thead className="border-b border-[#E2E8F0] bg-[#FAFAFA] text-[12px] font-medium tracking-[0.04em] text-[#71717A] uppercase">
-                <tr>
-                  <th className="px-5 py-3 font-medium">Produk</th>
-                  <th className="px-5 py-3 font-medium">Lead</th>
-                  <th className="px-5 py-3 text-right font-medium">Harga penawaran</th>
-                  <th className="px-5 py-3 text-right font-medium">Diskon</th>
-                  <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="px-5 py-3 font-medium">Link bayar</th>
-                  <th className="px-5 py-3 font-medium">Dibuat</th>
-                </tr>
-              </thead>
-              <tbody>
-                {offers.map((offer) => (
-                  <tr key={offer.id} className="border-b border-[#F1F5F9] last:border-0">
-                    <td className="px-5 py-3.5 font-medium text-[#09090B]">
-                      {offer.product.name}
-                    </td>
-                    <td className="px-5 py-3.5 text-[#3F3F46]">{offer.lead.name}</td>
-                    <td className="tabular-nums px-5 py-3.5 text-right font-medium text-[#09090B]">
-                      {formatCurrency(offer.offeredPrice, offer.product.currency)}
-                    </td>
-                    <td className="tabular-nums px-5 py-3.5 text-right text-[#3F3F46]">
-                      {offer.discountPct}%
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge tone={offerTone(offer.status)}>{offer.status}</Badge>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      {offer.paymentUrl ? (
-                        <a
-                          href={offer.paymentUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2563EB] underline decoration-[#BFDBFE] underline-offset-4 hover:decoration-[#2563EB]"
+        <ul className="space-y-3">
+          {offers.map((offer, index) => {
+            const busyFor = (action: string) => acting === `${offer.id}:${action}`;
+            const canApprove = offer.status === "pending";
+            const canRegenerate = offer.status === "pending" || offer.status === "approved";
+            const canExpire = offer.status === "pending" || offer.status === "approved";
+            const canPay =
+              offer.status === "approved" || offer.status === "paid";
+            const isMist = index % 2 === 1;
+            return (
+              <li key={offer.id}>
+                <article
+                  className={cn(
+                    "rounded-[22px] p-4 sm:p-5",
+                    isMist ? "bg-[#DDE3E8]" : "bg-white shadow-[0_1px_0_rgba(15,20,25,0.05)]"
+                  )}
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1F242A] text-[13px] font-bold text-white">
+                      {initials(offer.lead.name)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                            {offer.product.name}
+                          </h2>
+                          <p className="mt-0.5 truncate text-[12.5px] text-[#525A62]">
+                            {offer.lead.name} · dibuat {formatDate(offer.createdAt)}
+                          </p>
+                        </div>
+                        <span
+                          className={cn(
+                            "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                            STATUS_STYLES[offer.status] ?? "bg-[#E5E9ED] text-[#4B5563]"
+                          )}
                         >
-                          Buka link
-                          <ExternalLink size={13} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <span className="text-[13px] text-[#71717A]">—</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-[13px] text-[#52525B]">
-                      {formatDate(offer.createdAt)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                          {STATUS_LABELS[offer.status] ?? offer.status}
+                        </span>
+                      </div>
+
+                      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-black/5 pt-3.5 sm:grid-cols-3">
+                        <div>
+                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
+                            Harga penawaran
+                          </dt>
+                          <dd className="tabular-nums mt-0.5 text-[15px] font-semibold text-[#1F242A]">
+                            {formatCurrency(offer.offeredPrice, offer.product.currency)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
+                            Diskon
+                          </dt>
+                          <dd className="tabular-nums mt-0.5 text-[13px] font-medium text-[#1F242A]">
+                            {offer.discountPct}%
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
+                            Link pembayaran
+                          </dt>
+                          <dd className="mt-0.5">
+                            {offer.paymentUrl ? (
+                              <a
+                                href={offer.paymentUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1F242A] underline decoration-black/20 underline-offset-4 hover:decoration-[#1F242A]"
+                              >
+                                Buka checkout
+                                <ExternalLink size={12} aria-hidden="true" />
+                              </a>
+                            ) : (
+                              <span className="text-[12.5px] text-[#6B7280]">Belum ada</span>
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {canEdit ? (
+                        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-black/5 pt-3.5">
+                          {canApprove ? (
+                            <button
+                              type="button"
+                              disabled={Boolean(acting)}
+                              onClick={() => void runOfferAction(offer, "approve")}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1F242A] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#363D45] disabled:opacity-50"
+                            >
+                              <Check size={13} aria-hidden="true" />
+                              {busyFor("approve") ? "Menyetujui…" : "Approve"}
+                            </button>
+                          ) : null}
+                          {offer.paymentUrl ? (
+                            <button
+                              type="button"
+                              onClick={() => void copyPaymentLink(offer)}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6]"
+                            >
+                              <Copy size={13} aria-hidden="true" />
+                              Salin Link
+                            </button>
+                          ) : null}
+                          {canRegenerate ? (
+                            <button
+                              type="button"
+                              disabled={Boolean(acting)}
+                              onClick={() =>
+                                void runOfferAction(offer, "regenerate_payment_link")
+                              }
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
+                            >
+                              <RefreshCw
+                                size={13}
+                                aria-hidden="true"
+                                className={cn(
+                                  busyFor("regenerate_payment_link") && "animate-spin"
+                                )}
+                              />
+                              {offer.paymentUrl ? "Perbarui link" : "Buat link"}
+                            </button>
+                          ) : null}
+                          {canSimulate && canPay ? (
+                            <button
+                              type="button"
+                              disabled={Boolean(acting)}
+                              onClick={() => void runOfferAction(offer, "simulate_payment")}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F000] px-3.5 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:opacity-50"
+                            >
+                              <Wallet size={13} aria-hidden="true" />
+                              {busyFor("simulate_payment")
+                                ? "Memproses webhook…"
+                                : "Simulasi Bayar (Webhook)"}
+                            </button>
+                          ) : null}
+                          {canExpire ? (
+                            <button
+                              type="button"
+                              disabled={Boolean(acting)}
+                              onClick={() => void runOfferAction(offer, "expire")}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#FEE2E2] px-3.5 text-[12px] font-semibold text-[#991B1B] transition-colors hover:bg-[#FED7D7] disabled:opacity-50"
+                            >
+                              <TimerOff size={13} aria-hidden="true" />
+                              {busyFor("expire") ? "Kedaluwarsa…" : "Expire"}
+                            </button>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       ) : null}
 
       <Modal
@@ -316,6 +558,7 @@ export default function OffersPage() {
           <>
             <Button
               variant="secondary"
+              className="rounded-full"
               onClick={() => setModalOpen(false)}
               disabled={saving}
             >
@@ -324,6 +567,7 @@ export default function OffersPage() {
             <Button
               type="submit"
               form="offer-form"
+              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
               disabled={saving || offerInvalid}
             >
               {saving ? "Menyimpan…" : "Buat penawaran"}
@@ -369,11 +613,11 @@ export default function OffersPage() {
             <div className="flex items-center justify-between gap-3">
               <label
                 htmlFor="offer-discount"
-                className="text-[13px] font-medium text-[#3F3F46]"
+                className="text-[13px] font-medium text-[#1F242A]"
               >
                 Diskon
               </label>
-              <span className="tabular-nums text-[16px] font-semibold text-[#2563EB]">
+              <span className="tabular-nums text-[17px] font-semibold text-[#1F242A]">
                 {discount}%
               </span>
             </div>
@@ -385,9 +629,9 @@ export default function OffersPage() {
               step={1}
               value={discount}
               onChange={(e) => setDiscount(Number(e.target.value))}
-              className="mt-2 h-2 w-full cursor-pointer accent-[#2563EB]"
+              className="accent-[#1F242A] mt-2 h-2 w-full cursor-pointer"
             />
-            <div className="tabular-nums mt-1 flex justify-between text-[12px] text-[#52525B]">
+            <div className="tabular-nums mt-1 flex justify-between text-[12px] text-[#525A62]">
               <span>0%</span>
               <span>15%</span>
               <span>30%</span>
@@ -395,22 +639,22 @@ export default function OffersPage() {
           </div>
 
           {selectedProduct ? (
-            <div className="rounded-lg border border-[#E2E8F0] bg-[#FAFAFA] p-3.5 text-[13px]">
+            <div className="rounded-[16px] bg-[#F4F6F8] p-3.5 text-[13px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#52525B]">Harga setelah diskon</span>
-                <span className="tabular-nums text-[15px] font-semibold text-[#09090B]">
+                <span className="text-[#525A62]">Harga setelah diskon</span>
+                <span className="tabular-nums text-[15px] font-semibold text-[#1F242A]">
                   {formatCurrency(previewPrice, selectedProduct.currency)}
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[#52525B]">Harga lantai</span>
-                <span className="tabular-nums font-medium text-[#3F3F46]">
+                <span className="text-[#525A62]">Harga lantai</span>
+                <span className="tabular-nums font-medium text-[#374151]">
                   {formatCurrency(selectedProduct.minPrice, selectedProduct.currency)}
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[#52525B]">Batas diskon produk</span>
-                <span className="tabular-nums font-medium text-[#3F3F46]">
+                <span className="text-[#525A62]">Batas diskon produk</span>
+                <span className="tabular-nums font-medium text-[#374151]">
                   {selectedProduct.maxDiscountPct}%
                 </span>
               </div>
@@ -418,27 +662,27 @@ export default function OffersPage() {
           ) : null}
 
           {overDiscount && selectedProduct ? (
-            <Alert tone="warning">
+            <Alert className="rounded-[16px]">
               Diskon {discount}% melebihi batas produk {selectedProduct.maxDiscountPct}%.
               Turunkan diskon atau ubah guardrail produk terlebih dahulu.
             </Alert>
           ) : underFloor && selectedProduct ? (
-            <Alert tone="warning">
+            <Alert className="rounded-[16px]">
               Harga setelah diskon berada di bawah harga lantai{" "}
               {formatCurrency(selectedProduct.minPrice, selectedProduct.currency)}.
             </Alert>
           ) : null}
 
-          <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#3F3F46]">
+          <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#374151]">
             <input
               type="checkbox"
               checked={createPaymentLink}
               onChange={(e) => setCreatePaymentLink(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1] accent-[#2563EB]"
+              className="accent-[#1F242A] mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
             />
             <span>
               Buat link pembayaran mock
-              <span className="mt-0.5 block text-[12px] text-[#52525B]">
+              <span className="mt-0.5 block text-[12px] text-[#525A62]">
                 Menghasilkan URL checkout lokal lewat MockPaymentAdapter.
               </span>
             </span>

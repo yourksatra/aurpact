@@ -42,7 +42,7 @@ ChannelAdapter.send() ──► PaymentAdapter.createPaymentLink() ──► Web
 - [x] Kontrak `ChannelAdapter` & `PaymentAdapter` + implementasi Mock untuk simulasi lokal.
 - [x] Dealing State Machine & Guardrail harga dasar + unit test (`node --test`).
 - [x] Landing Page + Simulator chat interaktif + link entry Auth.
-- [x] Landing page menghubungkan manfaat, contoh negosiasi dengan ringkasan harga yang mengikuti guliran, demo, FAQ, dan permintaan penawaran melalui WhatsApp Bisnis Aurenco.
+- [x] Landing page mengikuti urutan PAS dari pesan pelanggan hingga solusi. Indikator bab mengikuti guliran, demo tawaran balik memperbarui harga dan draf dalam satu panel, dan FAQ pembelian mengantar ke WhatsApp Bisnis Aurenco.
 
 ### Phase 1 — Route, Proxy, Auth & Dealing Brain (Selesai)
 - [x] **Auth & Tenancy Core:** `User`, `WorkspaceMember`, `AuthSession`, `AuthToken`, `src/proxy.ts`, `/api/auth/*`, `/api/signup`, dan halaman Auth (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`, `/auth/magic`).

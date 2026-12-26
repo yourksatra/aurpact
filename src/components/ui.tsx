@@ -13,22 +13,24 @@ import {
 import { Eye, EyeOff, LoaderCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+type ButtonVariant = "primary" | "dark" | "secondary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]",
+    "bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]",
+  dark:
+    "bg-[#1F242A] text-white hover:bg-[#2E343B] disabled:hover:bg-[#1F242A]",
   secondary:
-    "border border-[#E2E8F0] bg-white text-[#09090B] hover:bg-[#F4F4F5]",
-  ghost: "text-[#3F3F46] hover:bg-[#F4F4F5] hover:text-[#09090B]",
+    "border border-[#C8D0D8] bg-[#DDE3E8] text-[#1F242A] hover:bg-[#D2DAE0] disabled:hover:bg-[#DDE3E8]",
+  ghost: "text-[#525A62] hover:bg-[#DDE3E8]/70 hover:text-[#1F242A]",
   danger:
-    "border border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C] hover:bg-[#FEE2E2]",
+    "border border-[#FECACA] bg-[#FEE2E2] text-[#991B1B] hover:bg-[#FECACA]/70 disabled:hover:bg-[#FEE2E2]",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-[13px]",
-  md: "h-10 px-4 text-[14px]",
+  sm: "h-9 px-4 text-[13px]",
+  md: "h-10 px-5 text-[14px]",
 };
 
 export function Button({
@@ -45,10 +47,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
-        variant === "primary" && "disabled:hover:bg-[#2563EB]",
-        variant === "secondary" && "disabled:hover:bg-white",
-        variant === "danger" && "disabled:hover:bg-[#FEF2F2]",
+        "inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         buttonVariants[variant],
         buttonSizes[size],
         className
@@ -68,7 +67,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[#E2E8F0] bg-white",
+        "rounded-[22px] border border-[#C8D0D8] bg-white",
         className
       )}
     >
@@ -78,7 +77,7 @@ export function Card({
 }
 
 export const fieldBase =
-  "w-full rounded-lg border border-[#CBD5E1] bg-white px-3 text-[14px] text-[#09090B] placeholder:text-[#71717A] transition-colors focus:border-[#2563EB] disabled:cursor-not-allowed disabled:bg-[#F4F4F5] disabled:text-[#71717A]";
+  "w-full rounded-[14px] border border-[#C8D0D8] bg-white px-3.5 text-[14px] text-[#1F242A] placeholder:text-[#525A62]/70 transition-colors focus:border-[#1F242A] focus:outline-none disabled:cursor-not-allowed disabled:bg-[#E5E9ED] disabled:text-[#525A62]";
 
 export function Input({
   className,
@@ -155,27 +154,27 @@ export function Field({
     <div className={className}>
       <label
         htmlFor={htmlFor}
-        className="block text-[13px] font-medium text-[#3F3F46]"
+        className="block text-[13px] font-medium text-[#1F242A]"
       >
         {label}
       </label>
       <div className="mt-1.5">{children}</div>
       {error ? (
-        <p className="mt-1.5 text-[13px] text-[#B91C1C]" role="alert">
+        <p className="mt-1.5 text-[13px] text-[#991B1B]" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1.5 text-[13px] leading-snug text-[#52525B]">{hint}</p>
+        <p className="mt-1.5 text-[13px] leading-snug text-[#525A62]">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const alertTones = {
-  error: "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]",
-  success: "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]",
-  info: "border-[#BFDBFE] bg-[#EFF6FF] text-[#1E40AF]",
-  warning: "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]",
+  error: "border-[#FECACA] bg-[#FEE2E2] text-[#991B1B]",
+  success: "border-[#BEF264] bg-[#DDF2B5] text-[#2D4711]",
+  info: "border-[#C8D0D8] bg-[#DDE3E8] text-[#1F242A]",
+  warning: "border-[#FDE047] bg-[#FEF9C3] text-[#854D0E]",
 } as const;
 
 export function Alert({
@@ -191,7 +190,7 @@ export function Alert({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "rounded-lg border px-3.5 py-2.5 text-[13px] leading-relaxed",
+        "rounded-[16px] border px-3.5 py-2.5 text-[13px] leading-relaxed",
         alertTones[tone],
         className
       )}
@@ -202,11 +201,13 @@ export function Alert({
 }
 
 const badgeTones = {
-  neutral: "bg-[#F4F4F5] text-[#3F3F46]",
-  info: "bg-[#EFF6FF] text-[#1D4ED8]",
-  success: "bg-[#ECFDF5] text-[#047857]",
-  warning: "bg-[#FFFBEB] text-[#B45309]",
-  danger: "bg-[#FEF2F2] text-[#B91C1C]",
+  neutral: "bg-[#E5E9ED] text-[#4B5563]",
+  info: "bg-[#DDE3E8] text-[#1F242A]",
+  success: "bg-[#DDF2B5] text-[#2D4711]",
+  lime: "bg-[#DDF2B5] text-[#2D4711]",
+  warning: "bg-[#F8F000] text-[#1F242A]",
+  yellow: "bg-[#F8F000] text-[#1F242A]",
+  danger: "bg-[#FEE2E2] text-[#991B1B]",
 } as const;
 
 export function Badge({
@@ -243,11 +244,11 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[30px]">
+        <h1 className="text-[26px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[30px]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-1.5 max-w-[64ch] text-[15px] leading-relaxed text-[#52525B]">
+          <p className="mt-1.5 max-w-[64ch] text-[15px] leading-relaxed text-[#525A62]">
             {description}
           </p>
         ) : null}
@@ -259,7 +260,7 @@ export function PageHeader({
 
 export function Spinner({ label }: { label?: string }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 text-[14px] text-[#52525B]">
+    <div className="flex items-center justify-center gap-2.5 text-[14px] text-[#525A62]">
       <LoaderCircle size={18} className="animate-spin" aria-hidden="true" />
       {label ? <span>{label}</span> : null}
     </div>
@@ -278,14 +279,14 @@ export function EmptyState({
   icon?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#CBD5E1] bg-white px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[22px] border border-dashed border-[#C8D0D8] bg-[#DDE3E8]/60 px-6 py-12 text-center">
       {icon ? (
-        <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#F4F4F5] text-[#3F3F46]">
+        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1F242A]">
           {icon}
         </div>
       ) : null}
-      <p className="text-[16px] font-semibold text-[#09090B]">{title}</p>
-      <p className="mt-1 max-w-[46ch] text-[14px] leading-relaxed text-[#52525B]">
+      <p className="text-[16px] font-semibold text-[#1F242A]">{title}</p>
+      <p className="mt-1 max-w-[46ch] text-[14px] leading-relaxed text-[#525A62]">
         {description}
       </p>
       {action ? <div className="mt-4">{action}</div> : null}
@@ -340,31 +341,31 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         className={cn(
-          "flex max-h-[92svh] w-full flex-col rounded-t-2xl border border-[#E2E8F0] bg-white shadow-[0_18px_50px_rgba(9,9,11,0.18)] sm:rounded-2xl",
+          "flex max-h-[92svh] w-full flex-col rounded-t-[24px] border border-[#C8D0D8] bg-white shadow-[0_18px_50px_rgba(31,36,42,0.22)] sm:rounded-[24px]",
           size === "lg" ? "sm:max-w-[640px]" : "sm:max-w-[500px]"
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#F1F5F9] px-5 py-4 sm:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-[#DDE3E8] px-5 py-4 sm:px-6">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-[18px] font-semibold tracking-[-0.015em] text-[#09090B]">
+            <h2 id={titleId} className="text-[18px] font-semibold tracking-[-0.015em] text-[#1F242A]">
               {title}
             </h2>
             {description ? (
-              <p className="mt-1 text-[13px] leading-relaxed text-[#52525B]">{description}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-[#525A62]">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup dialog"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#52525B] transition-colors hover:bg-[#F4F4F5] hover:text-[#09090B]"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DDE3E8] text-[#1F242A] transition-colors hover:bg-[#D2DAE0]"
           >
-            <X size={18} aria-hidden="true" />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
         {footer ? (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#F1F5F9] px-5 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#DDE3E8] px-5 py-4 sm:px-6">
             {footer}
           </div>
         ) : null}

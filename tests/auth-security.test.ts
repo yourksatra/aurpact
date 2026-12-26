@@ -68,10 +68,21 @@ describe("Auth security helpers", () => {
       headers: { "sec-fetch-site": "cross-site" },
     });
 
+    const lanSame = new Request("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: { host: "192.168.0.104:3000", origin: "http://192.168.0.104:3000" },
+    });
+    const lanCross = new Request("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: { host: "192.168.0.104:3000", origin: "http://192.168.0.99:3000" },
+    });
+
     assert.equal(isCrossSiteRequest(same), false);
     assert.equal(isCrossSiteRequest(cross), true);
     assert.equal(isCrossSiteRequest(noOrigin), false);
     assert.equal(isCrossSiteRequest(fetchSite), true);
+    assert.equal(isCrossSiteRequest(lanSame), false);
+    assert.equal(isCrossSiteRequest(lanCross), true);
   });
 
   it("sanitizes open redirects to local post-auth path", () => {

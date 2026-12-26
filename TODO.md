@@ -32,6 +32,8 @@
 4. **Alternating Mist/White Record Cards**: avatar/inisial, judul/subjudul, status pill kanan atas, 3 kolom metadata (`Kanal / Tahap / Nilai`), tanggal bawah + checkbox bulat kanan bawah (`✓` hitam saat dicentang).
 5. **Top Pill Bar**: tombol bulat `←`, pill tabs (`Pipeline` / `Outbox` / `Produk`), tombol aksi bulat `+`, filter, dan `Export`.
 
+- [x] **Audit palet dan motif.** Token shell, charcoal, mist, electric yellow, serta status dipakai pada shell, kartu, dan kontrol. Funnel, gauge, aktivitas, distribusi kanal, kartu rekam, dan toolbar tersedia sebagai komponen bersama. `ui-baru.webp` tetap menjadi referensi di root proyek.
+
 ---
 
 ## 2. Aturan Kepemilikan File (Zero Conflict)
@@ -46,6 +48,8 @@
 - **Wave A (Paralel):** `Codexy` (Backend Phase 2–3 + tests) **||** `Kile` (Design Tokens + Komponen UI `ui-baru.webp`).
 - **Wave B:** `Brian` (Integrasi DashShell + semua halaman Auth/Dash/Landing memakai komponen Kile + API Codexy + Seed data kaya).
 - **Wave C:** `Brian` (Verifikasi `typecheck`, `test`, `next build --webpack`, Chromium QA 1440/768/390, rapikan `git status`).
+
+- [x] **Audit pembagian kerja.** Wave A backend dan komponen UI, lalu integrasi Wave B, sudah tercatat di handoff dan commit `87c751a` pada `dev`. Audit lanjutan lintas UI dilakukan setelah integrasi selesai, sesuai permintaan pengguna.
 
 ---
 
@@ -151,3 +155,7 @@
 - **Kontras Warna:** seluruh pasangan token utama lolos WCAG AA (6.19:1–12.99:1), termasuk `#1F242A` di `#F8F000` (12.99:1), `#525A62` di `#DDE3E8` (5.41:1), `#CBD5E1` di `#2E343B` (8.47:1), dan status lime/neutral/alert (6.19–8.63:1).
 - **Landing & Aset:** alur PAS, indikator bab, simulator, FAQ, dan CTA WhatsApp Bisnis Aurenco tetap utuh; `asset-dev/UI-refrence.jpeg` dihapus, tidak ada referensi aset rusak di `src/`, `ui-baru.webp` hanya referensi dev di root (bukan `public/`).
 
+### Audit lanjutan poin 1–5
+
+- [x] Outbox menggunakan `PillToolbar`, `PillTabs`, dan `RecordCard`. Leads menggunakan `PipelineFunnelBar` dan `RecordCard` dengan pilihan tabel. Produk menggunakan `RecordCard` untuk harga, batas diskon, dan aksi CRUD.
+- [x] `pnpm typecheck`, tujuh file tes, `git diff --check`, dan build produksi Webpack lulus. Chromium lulus 36/36 pemeriksaan pada 1440, 768, dan 390 px serta 25/25 uji interaksi, termasuk checkbox aksi massal Outbox, filter funnel Leads, dan modal edit Produk. Server QA lokal dihentikan. Bukti sinkronisasi schema dan seed idempoten tetap tercatat pada verifikasi Brian di atas.

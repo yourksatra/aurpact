@@ -1,5 +1,6 @@
 "use client";
 
+import { PillTabs, PillToolbar, RecordCard } from "@/components/ui-baru";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, usePathname } from "next/navigation";
 import {
@@ -386,42 +387,22 @@ export default function OutboxPage() {
       </header>
 
       <div className="rounded-[22px] bg-[#DDE3E8] p-2.5">
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter status draf">
-            {TABS.map((item) => {
-              const active = tab === item.value;
-              const count = item.value === "all" ? drafts.length : counts[item.value];
-              return (
-                <button
-                  key={item.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    setTab(item.value);
-                    setSelected(new Set());
-                  }}
-                  className={cn(
-                    "inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors",
-                    active
-                      ? "bg-[#1F242A] text-white shadow-[0_2px_8px_rgba(15,20,25,0.16)]"
-                      : "bg-white/70 text-[#3F4750] hover:bg-white"
-                  )}
-                >
-                  {item.label}
-                  <span
-                    className={cn(
-                      "tabular-nums rounded-full px-1.5 py-0.5 text-[11px] leading-none",
-                      active ? "bg-[#F8F000] text-[#1F242A]" : "bg-[#DDE3E8] text-[#525A62]"
-                    )}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
+        <PillToolbar left={(
+          <PillTabs
+            tabs={TABS.map(item => ({
+              key: item.value, label: item.label,
+              count: item.value === "all" ? drafts.length : counts[item.value],
+            }))}
+            activeKey={tab}
+            onChange={key => {
+              const choice = TABS.find(item => item.value === key);
+              if (choice) {
+                setTab(choice.value);
+                setSelected(new Set());
+              }
+            }}
+          />
+        )} right={(
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1 lg:w-[230px]">
               <Search
@@ -468,7 +449,7 @@ export default function OutboxPage() {
               </label>
             ) : null}
           </div>
-        </div>
+        )} />
       </div>
 
       {notice ? (
@@ -559,136 +540,35 @@ export default function OutboxPage() {
             const isMist = index % 2 === 1;
             return (
               <li key={draft.id}>
-                <article
-                  className={cn(
-                    "group relative overflow-hidden rounded-[22px] p-4 pl-5 transition-shadow sm:p-5 sm:pl-6",
-                    isMist
-                      ? "bg-[#DDE3E8] hover:shadow-[0_10px_30px_rgba(31,36,42,0.10)]"
-                      : "bg-white shadow-[0_1px_0_rgba(15,20,25,0.05)] hover:shadow-[0_10px_30px_rgba(31,36,42,0.10)]",
-                    activeId === draft.id && "ring-2 ring-[#1F242A]"
+                <RecordCard
+                  variant={isMist ? "mist" : "white"}
+                  initials={initials(draft.lead.name)}
+                  title={draft.lead.name}
+                  subtitle={draft.lead.contact}
+                  statusLabel={meta.label}
+                  statusTone={draft.status === "rejected" ? "danger" : draft.status === "draft" ? "neutral" : "lime"}
+                  meta={[
+                    { label: "Kanal", value: channelLabel(draft.lead.channel) },
+                    { label: "Tahap", value: PIPELINE_LABELS[draft.lead.pipeline] ?? draft.lead.pipeline },
+                    { label: "Nilai", value: draft.offer ? formatCurrency(draft.offer.offeredPrice, draft.offer.product.currency) : "—" },
+                  ]}
+                  checked={checked}
+                  onToggle={canSelect ? () => toggleSelected(draft.id) : undefined}
+                  className={activeId === draft.id ? "ring-2 ring-[#1F242A]" : undefined}
+                  footerDate={formatDate(draft.updatedAt)}
+                  actions={(
+                    <button type="button" onClick={() => void openDetail(draft.id)}
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold underline underline-offset-4">
+                      <Eye size={14} aria-hidden="true" /> Tinjau draf
+                    </button>
                   )}
                 >
-                  <div className="flex items-start gap-3.5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1F242A] text-[13px] font-bold text-white">
-                      {initials(draft.lead.name)}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
-                            {draft.lead.name}
-                          </h2>
-                          <p className="mt-0.5 truncate text-[12.5px] text-[#525A62]">
-                            {draft.lead.contact}
-                          </p>
-                        </div>
-                        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                          {draft.edited ? (
-                            <span className="inline-flex items-center rounded-full bg-[#F8F000] px-2.5 py-1 text-[11px] font-semibold text-[#1F242A]">
-                              Diedit manual
-                            </span>
-                          ) : null}
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                              meta.className
-                            )}
-                          >
-                            <span className={cn("h-1.5 w-1.5 rounded-full", meta.dot)} aria-hidden="true" />
-                            {meta.label}
-                          </span>
-                        </div>
-                      </div>
-
-                      <p className="mt-3 line-clamp-2 max-w-[82ch] text-[13.5px] leading-relaxed text-[#374151]">
-                        {draft.body}
-                      </p>
-
-                      <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-black/5 pt-3.5 sm:grid-cols-4">
-                        <div>
-                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                            Kanal
-                          </dt>
-                          <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                            {channelLabel(draft.lead.channel)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                            Tahap
-                          </dt>
-                          <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                            {PIPELINE_LABELS[draft.lead.pipeline] ?? draft.lead.pipeline}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                            Nilai
-                          </dt>
-                          <dd className="tabular-nums mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                            {draft.offer
-                              ? formatCurrency(
-                                  draft.offer.offeredPrice,
-                                  draft.offer.product.currency
-                                )
-                              : "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                            Auditor
-                          </dt>
-                          <dd className="mt-0.5">
-                            <span
-                              className={cn(
-                                "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold",
-                                draft.auditorPassed
-                                  ? "bg-[#DDF2B5] text-[#2D4711]"
-                                  : "bg-[#FEE2E2] text-[#991B1B]"
-                              )}
-                            >
-                              {draft.auditorPassed ? "Lulus" : "Temuan"}
-                            </span>
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                        <button
-                          type="button"
-                          onClick={() => void openDetail(draft.id)}
-                          className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1F242A] underline decoration-black/20 underline-offset-4 hover:decoration-[#1F242A]"
-                        >
-                          <Eye size={14} aria-hidden="true" />
-                          Tinjau draf
-                          <span className="text-[11px] font-normal text-[#6B7280]">
-                            · {formatDate(draft.updatedAt)}
-                          </span>
-                        </button>
-                        {canSelect ? (
-                          <button
-                            type="button"
-                            onClick={() => toggleSelected(draft.id)}
-                            aria-label={
-                              checked
-                                ? `Batalkan pilihan ${draft.lead.name}`
-                                : `Pilih draf ${draft.lead.name}`
-                            }
-                            aria-pressed={checked}
-                            className={cn(
-                              "flex h-8 w-8 items-center justify-center rounded-full border transition-colors",
-                              checked
-                                ? "border-[#1F242A] bg-[#1F242A] text-white"
-                                : "border-[#C8D0D8] bg-white/60 text-transparent hover:border-[#1F242A]"
-                            )}
-                          >
-                            <Check size={15} aria-hidden="true" />
-                          </button>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                </article>
+                  <p className="mt-3 line-clamp-2 text-sm text-[#374151]">{draft.body}</p>
+                  <p className="mt-2 text-xs text-[#525A62]">
+                    {draft.auditorPassed ? "Auditor lulus" : "Ada temuan auditor"}
+                    {draft.edited ? " · Diedit manual" : ""}
+                  </p>
+                </RecordCard>
               </li>
             );
           })}

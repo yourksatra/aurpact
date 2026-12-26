@@ -34,7 +34,7 @@ export function PipelineFunnelBar({
 }) {
   return (
     <div className={cn("w-full", className)}>
-      <div className="flex flex-wrap items-stretch gap-2.5 sm:flex-nowrap">
+      <div className="flex flex-wrap items-stretch gap-2.5">
         {items.map((item) => {
           const isActive = activeKey === item.key;
           const basisPct = Math.max(item.pct, 14);

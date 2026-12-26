@@ -1,5 +1,6 @@
 "use client";
 
+import { PipelineFunnelBar, RecordCard } from "@/components/ui-baru";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -78,7 +79,7 @@ const CHANNEL_LABELS: Record<string, string> = {
   mock: "Mock/Web",
 };
 
-const STAGE_TONES = ["solid", "yellow", "hatched", "outline"] as const;
+const STAGE_TONES = ["dark", "yellow", "hatched", "outline"] as const;
 
 interface LeadRow {
   id: string;
@@ -196,14 +197,6 @@ function FunnelBar({
   active: PipelineStage | "";
   onSelect: (stage: PipelineStage | "") => void;
 }) {
-  const barSegments = PIPELINE.filter((key) => summary[key] > 0);
-  const tones: Record<(typeof STAGE_TONES)[number], string> = {
-    solid: "bg-[#1F242A]",
-    yellow: "bg-[#F8F000]",
-    hatched:
-      "bg-[repeating-linear-gradient(45deg,#5C636A_0px,#5C636A_4px,#DDE3E8_4px,#DDE3E8_8px)]",
-    outline: "bg-[#FFFFFF] ring-1 ring-inset ring-[#C8D0D8]",
-  };
   return (
     <section aria-label="Funnel pipeline" className="rounded-[22px] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -220,69 +213,19 @@ function FunnelBar({
         </span>
       </div>
 
-      <div
-        className="mt-4 flex h-9 w-full overflow-hidden rounded-full bg-[#DDE3E8]"
-        aria-hidden="true"
-      >
-        {barSegments.length === 0 ? (
-          <div className="flex h-full w-full items-center justify-center text-[11px] font-medium text-[#525A62]">
-            Belum ada data pipeline
-          </div>
-        ) : (
-          barSegments.map((key, index) => (
-            <div
-              key={key}
-              title={`${PIPELINE_LABELS[key]}: ${summary[key]} lead`}
-              style={{ width: `${Math.max((summary[key] / Math.max(total, 1)) * 100, 4)}%` }}
-              className={cn(
-                "h-full border-r border-white/60 last:border-r-0 transition-opacity",
-                tones[STAGE_TONES[index % STAGE_TONES.length]]
-              )}
-            />
-          ))
-        )}
-      </div>
-
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {PIPELINE.map((key, index) => {
-          const selected = active === key;
-          const count = summary[key] ?? 0;
-          const pct = total ? Math.round((count / total) * 100) : 0;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => onSelect(selected ? "" : key)}
-              aria-pressed={selected}
-              className={cn(
-                "group flex items-center justify-between gap-2 rounded-full border px-3 py-2 text-left transition-colors",
-                selected
-                  ? "border-[#1F242A] bg-[#1F242A] text-white"
-                  : "border-transparent bg-[#F1F4F6] text-[#1F242A] hover:bg-[#E5E9ED]"
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-3 w-3 shrink-0 rounded-full",
-                    selected
-                      ? "bg-[#F8F000]"
-                      : tones[STAGE_TONES[index % STAGE_TONES.length]] +
-                          " ring-1 ring-black/5"
-                  )}
-                />
-                <span className="truncate text-[12px] font-medium">
-                  {PIPELINE_LABELS[key]}
-                </span>
-              </span>
-              <span className="tabular-nums shrink-0 text-[11px] opacity-80">
-                {count} · {pct}%
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <PipelineFunnelBar
+        className="mt-4"
+        items={PIPELINE.map((key, index) => ({
+          key, label: PIPELINE_LABELS[key], count: summary[key],
+          pct: total ? summary[key] / total * 100 : 0,
+          tone: STAGE_TONES[index % STAGE_TONES.length],
+        }))}
+        activeKey={active}
+        onSelect={key => {
+          const stage = PIPELINE.find(value => value === key);
+          onSelect(stage && stage !== active ? stage : "");
+        }}
+      />
     </section>
   );
 }
@@ -652,95 +595,30 @@ export default function LeadsPage() {
         <ul className="space-y-3">
           {leads.map((lead, index) => (
             <li key={lead.id}>
-              <article
-                className={cn(
-                  "rounded-[22px] p-4 transition-shadow hover:shadow-[0_10px_30px_rgba(31,36,42,0.10)] sm:p-5",
-                  index % 2 === 1 ? "bg-[#DDE3E8]" : "bg-white"
+              <RecordCard
+                variant={index % 2 ? "mist" : "white"}
+                initials={initials(lead.name)}
+                title={lead.name}
+                subtitle={lead.contact}
+                statusLabel={PIPELINE_LABELS[lead.pipeline] ?? lead.pipeline}
+                statusTone={lead.pipeline === "won" ? "lime" : lead.pipeline === "lost" ? "danger" : "neutral"}
+                meta={[
+                  { label: "Kanal", value: CHANNEL_LABELS[lead.channel] ?? lead.channel },
+                  { label: "Tahap percakapan", value: lead.stage },
+                  { label: "Intent terakhir", value: lead.lastIntent ?? "—" },
+                ]}
+                footerDate={"Masuk " + formatDate(lead.createdAt)}
+                actions={(
+                  <button type="button" onClick={() => setActiveLeadId(lead.id)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold underline underline-offset-4">
+                    Buka audit trail <ChevronRight size={14} aria-hidden="true" />
+                  </button>
                 )}
               >
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1F242A] text-[13px] font-bold text-white">
-                    {initials(lead.name)}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
-                          {lead.name}
-                        </h2>
-                        <p className="mt-0.5 truncate text-[12.5px] text-[#525A62]">
-                          {lead.contact}
-                        </p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {lead.needsReply ? (
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#B91C1C]" aria-hidden="true" />
-                            Perlu dibalas
-                          </span>
-                        ) : null}
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                            pipelineTone(lead.pipeline)
-                          )}
-                        >
-                          {PIPELINE_LABELS[lead.pipeline] ?? lead.pipeline}
-                        </span>
-                      </div>
-                    </div>
-
-                    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-black/5 pt-3.5 sm:grid-cols-4">
-                      <div>
-                        <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                          Kanal
-                        </dt>
-                        <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                          {CHANNEL_LABELS[lead.channel] ?? lead.channel}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                          Tahap percakapan
-                        </dt>
-                        <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                          {lead.stage}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                          Intent terakhir
-                        </dt>
-                        <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                          {lead.lastIntent ?? "—"}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                          Diperbarui
-                        </dt>
-                        <dd className="mt-0.5 text-[13px] font-medium text-[#1F242A]">
-                          {formatDate(lead.updatedAt)}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setActiveLeadId(lead.id)}
-                        className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#1F242A] underline decoration-black/20 underline-offset-4 hover:decoration-[#1F242A]"
-                      >
-                        Buka audit trail
-                        <ChevronRight size={14} aria-hidden="true" />
-                      </button>
-                      <span className="text-[11px] text-[#6B7280]">
-                        Masuk {formatDate(lead.createdAt)}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </article>
+                <p className="mt-3 text-xs text-[#525A62]">
+                  {lead.needsReply ? "Perlu dibalas · " : ""}Diperbarui {formatDate(lead.updatedAt)}
+                </p>
+              </RecordCard>
             </li>
           ))}
         </ul>

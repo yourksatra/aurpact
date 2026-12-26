@@ -31,6 +31,7 @@ export function RecordCard({
   onToggle,
   onClick,
   actions,
+  children,
   className,
 }: {
   variant?: "mist" | "white";
@@ -45,6 +46,7 @@ export function RecordCard({
   onToggle?: () => void;
   onClick?: () => void;
   actions?: ReactNode;
+  children?: ReactNode;
   className?: string;
 }) {
   const tone = statusClasses[statusTone];
@@ -105,6 +107,8 @@ export function RecordCard({
             {statusLabel}
           </span>
         </div>
+
+        {children}
 
         <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[#C8D0D8]/70 pt-3.5">
           {meta.slice(0, 3).map((item) => (

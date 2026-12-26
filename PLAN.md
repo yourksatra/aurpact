@@ -42,13 +42,14 @@ ChannelAdapter.send() ──► PaymentAdapter.createPaymentLink() ──► Web
 - [x] Kontrak `ChannelAdapter` & `PaymentAdapter` + implementasi Mock untuk simulasi lokal.
 - [x] Dealing State Machine & Guardrail harga dasar + unit test (`node --test`).
 - [x] Landing Page + Simulator chat interaktif + link entry Auth.
+- [x] Landing page menghubungkan manfaat, contoh negosiasi dengan ringkasan harga yang mengikuti guliran, demo, FAQ, dan permintaan penawaran melalui WhatsApp Bisnis Aurenco.
 
-### Phase 1 — Route, Proxy, Auth & Dealing Brain (Target Hari Ini)
-- [ ] **Auth & Tenancy Core:** `User`, `WorkspaceMember`, `AuthSession`, `AuthToken`, `src/proxy.ts`, `/api/auth/*`, `/api/signup`, dan halaman Auth (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`, `/auth/magic`).
-- [ ] **CRUD `Product`:** SKU, `basePrice`, `minPrice`, `maxDiscountPct`, deskripsi terverifikasi, dan `verifiedFacts` untuk auditor.
-- [ ] **AI Draft Engine & Fact/Price Auditor:** OpenAI-compatible client (`zod` structured output + fallback deterministik bila `LLM_API_KEY` kosong) dengan verifikasi harga & fakta DB sebelum draf disimpan.
-- [ ] **Intent Classifier Hybrid:** LLM fallback saat `classifyIntent` deterministik menghasilkan `"other"`.
-- [ ] **API & UI `DealOffer` + Simulator DB-Backed:** Pembuatan `DealOffer` tervalidasi guardrail dan simulator workspace yang membaca produk nyata dari PostgreSQL.
+### Phase 1 — Route, Proxy, Auth & Dealing Brain (Selesai)
+- [x] **Auth & Tenancy Core:** `User`, `WorkspaceMember`, `AuthSession`, `AuthToken`, `src/proxy.ts`, `/api/auth/*`, `/api/signup`, dan halaman Auth (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`, `/auth/magic`).
+- [x] **CRUD `Product`:** SKU, `basePrice`, `minPrice`, `maxDiscountPct`, deskripsi terverifikasi, dan `verifiedFacts` untuk auditor.
+- [x] **AI Draft Engine & Fact/Price Auditor:** OpenAI-compatible client (`zod` structured output + fallback deterministik bila `LLM_API_KEY` kosong) dengan verifikasi harga & fakta DB sebelum draf disimpan.
+- [x] **Intent Classifier Hybrid:** LLM fallback saat `classifyIntent` deterministik menghasilkan `"other"`.
+- [x] **API & UI `DealOffer` + Simulator DB-Backed:** Pembuatan `DealOffer` tervalidasi guardrail dan simulator workspace yang membaca produk nyata dari PostgreSQL.
 
 ### Phase 2 — Owner Outbox & Pipeline Dashboard
 - [ ] Outbox Review UI (`Approve`, `Edit`, `Reject`, diff tracking `aiBody` vs `body`).
@@ -75,6 +76,8 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
 > - **Kepemilikan File Ketat:** Codexy hanya menyentuh `prisma/schema.prisma`, `src/proxy.ts`, `src/lib/*`, dan `src/app/api/*`. Brian hanya menyentuh `src/app/(auth/orgs/dash pages)`, `src/components/*`, `prisma/seed.ts`, dan `tests/*`. Tidak ada file yang diedit bersamaan.
 
 ### Wave 1 — Codexy: Schema, Auth Core, `src/proxy.ts`, & Auth APIs
+- [x] Implementasi Wave 1 dan sinkronisasi schema ke PostgreSQL lokal.
+
 1. **Update `prisma/schema.prisma` & push ke DB:**
    - Tambah `User`, `WorkspaceMember` (`owner | admin | operator | viewer`), `AuthSession`, `AuthToken` (`email_verify | password_reset | magic_login`).
    - Perluas `Workspace` (`ownerId`, `members`), `Product` (`verifiedFacts String[] @default([])`, `createdById`), `DealOffer` & `OutboundDraft` (`auditorPassed`, `auditorNotes`).
@@ -106,6 +109,8 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
    - `POST /api/auth/forgot`, `POST /api/auth/reset`, `POST /api/auth/verify-email`, `POST|GET /api/auth/magic-link` (mode dev dapat mengembalikan `debugToken` bila `NODE_ENV !== "production"` agar mudah diuji tanpa SMTP).
 
 ### Wave 2A (Paralel dengan 2B) — Codexy: Phase 1 Backend (Catalog, AI Brain, Auditor, DealOffer)
+- [x] Implementasi backend Wave 2A untuk katalog, auditor, penawaran, dan simulator.
+
 1. **AI & Dealing Engine (`src/lib/ai/` & `src/lib/dealing/`):**
    - `src/lib/ai/client.ts`: OpenAI-compatible HTTP client (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`), `zod` schema validation, graceful fallback jika `LLM_API_KEY` kosong.
    - `src/lib/dealing/auditor.ts`: **Fact & Price Auditor** — verifikasi klaim harga/diskon terhadap `Product` (`basePrice`, `minPrice`, `maxDiscountPct`) dan fakta terhadap `Product.verifiedFacts` + `Product.description`.
@@ -116,6 +121,8 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
    - `dealing/simulate/route.ts` (`POST`): Dealing Brain berbasis DB (terima `productId`, `leadId`/`leadName`, `message`, `requestedDiscountPct`, `persist?: boolean`).
 
 ### Wave 2B (Paralel dengan 2A) — Brian: Route Tree (dari `aurenacademy`) & Auth/Dash Shell
+- [x] Implementasi Wave 2B selesai dan terverifikasi di browser.
+
 1. **Auth Client Context & UI Components (`src/components/`):**
    - `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
    - `src/components/Contexts/AuthContext.tsx`: Adaptasi dari `aurenacademy` (session state, `signIn`, `signUp`, `signOut`, `refreshSession`, broadcast channel sync — tanpa Google OAuth).
@@ -130,6 +137,8 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
    - `dash/outbox/page.tsx` & `dash/leads/page.tsx` (shell Phase 2 agar tidak ada broken link).
 
 ### Wave 3 — Brian: Phase 1 Dashboard UI, Seeding, Tests & Verifikasi Akhir
+- [x] Implementasi Wave 3 dan verifikasi gate selesai (`15a8b42`, pushed ke `origin/dev`).
+
 1. **Phase 1 UI Pages (`src/app/orgs/[orgslug]/dash/`):**
    - `products/page.tsx`: Tabel & form modal/drawer CRUD `Product` (SKU, harga, `minPrice`, `maxDiscountPct`, `verifiedFacts`, status aktif).
    - `simulator/page.tsx`: Dealing Brain Console terhubung ke `/api/orgs/[orgslug]/dealing/simulate` (pilih produk DB, uji pesan, lihat intent, stage, hasil Fact/Price Auditor, dan simpan draft/offer).
@@ -144,3 +153,12 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
    - `npx prisma generate && npx prisma db push && npm run db:seed`
    - `npm run typecheck && npm test && npm run build`
    - Smoke test alur browser: `/` → `/login` / `/signup` → `/dash/products` → `/dash/simulator` → `/dash/offers`.
+
+---
+
+## 5. Catatan Penyelesaian Phase 1 (26 Des 2026)
+
+- Commit integrasi Phase 1: `15a8b42` di `dev` (Codexy Wave 1 + 2A, Brian Wave 2B + 3, persiapan Tefany).
+- Verifikasi: `pnpm typecheck` lolos; `pnpm test` 25/25 lolos; `prisma db push` sinkron; `pnpm db:seed` idempotent (2× jalan); smoke browser login → CRUD produk → simulator → buat penawaran → logout lolos termasuk viewport mobile 390px tanpa overflow.
+- Catatan lingkungan: `next build` default Turbopack gagal karena sandbox menolak binding port worker CSS (`EPERM`); `next build --webpack` lolos penuh. Jalankan build di shell pengguna biasa atau pakai `--webpack` bila menemui panic yang sama.
+- Kredensial seed lokal: `owner@aurpact.local` / `AurpactOwner2026!` (dapat dioverride via `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD`).

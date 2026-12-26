@@ -1,4 +1,4 @@
-# Aurpact (Pacta by Auren) — Development Plan
+# Aurpact (Pacta by Auren) — Development & Execution Plan
 
 ## 1. Gambaran Besar Sistem
 
@@ -21,30 +21,126 @@ ChannelAdapter.send() ──► PaymentAdapter.createPaymentLink() ──► Web
 
 ---
 
-## 2. Roadmap 4 Fase
+## 2. Keputusan Arsitektur Aktif (26 Des 2026)
 
-### Phase 0 — Fondasi & Simulator (Current)
-- [x] Inisialisasi single-stack Next.js + TypeScript + Tailwind + Prisma + PostgreSQL.
+1. **Root `/` Tetap Landing Page:** `src/app/page.tsx` adalah halaman awal saat aplikasi diakses, tidak di-rewrite ke `/login`. Entry point ke aplikasi lewat `/login`, `/signup`, atau `/dash`.
+2. **Mode Tenancy = `single` Terlebih Dahulu:** Aurpact dipakai terlebih dahulu sebagai operasional internal Aurenco (`INSTANCE_TENANCY="single"`, `DEFAULT_WORKSPACE_SLUG="aurenco-core"`).
+   - Dashboard Superadmin Multi-Tenant (`/admin/*`) dan Hub SaaS (`/new`, `/organizations`, `/billing`) **ditunda** ke fase ekspansi SaaS.
+   - Struktur internal route tetap menggunakan `/orgs/[orgslug]/dash/*` agar siap di-upgrade ke `multi` nanti, dan `src/proxy.ts` menyediakan rewrite ringkas `/dash/*` → `/orgs/${DEFAULT_WORKSPACE_SLUG}/dash/*` di mode `single`.
+3. **Adopsi Route, `proxy.ts`, & Auth dari `aurenacademy` (Exclude Google OAuth):**
+   - Mengikuti pola `aurenacademy/apps/web/proxy.ts` (Next.js 16 `proxy.ts` convention), cookie dual-scope, CSRF origin check, dan open-redirect guard `/redirect_from_auth`.
+   - **Self-contained Next.js + Prisma:** Karena Aurpact single-stack TypeScript (tanpa backend Python FastAPI), seluruh endpoint `/api/auth/*` dan `/api/signup` diimplementasikan langsung di Route Handlers + Prisma.
+   - **Dikecualikan:** Google OAuth (`/auth/callback/google`, `/api/auth/google/*`), LTI, SCORM, Stripe Connect, serta relay PostHog/Sentry.
+
+---
+
+## 3. Roadmap 4 Fase
+
+### Phase 0 — Fondasi & Simulator (Selesai)
+- [x] Inisialisasi single-stack Next.js 16 + TypeScript + Tailwind v4 + Prisma 6 + PostgreSQL (`aurpact-db`).
 - [x] Schema database inti (`Workspace`, `Product`, `Lead`, `ConversationMessage`, `OutboundDraft`, `DealOffer`).
 - [x] Kontrak `ChannelAdapter` & `PaymentAdapter` + implementasi Mock untuk simulasi lokal.
 - [x] Dealing State Machine & Guardrail harga dasar + unit test (`node --test`).
-- [x] Halaman awal + Simulator chat interaktif untuk menguji transisi stage & guardrail tanpa channel eksternal.
+- [x] Landing Page + Simulator chat interaktif + link entry Auth.
 
-### Phase 1 — Catalog, Guardrails & Dealing Brain
-- [ ] CRUD `Product` (SKU, harga dasar, `minPrice`, `maxDiscountPct`, deskripsi terverifikasi).
-- [ ] AI Draft Engine (OpenAI-compatible client) dengan *structured output* dan *fact/price auditor*.
-- [ ] Integrasi LLM fallback pada intent classifier saat aturan deterministik tidak cukup.
-- [ ] API pembuatan `DealOffer` yang otomatis memvalidasi batas harga sebelum membuat draf.
+### Phase 1 — Route, Proxy, Auth & Dealing Brain (Target Hari Ini)
+- [ ] **Auth & Tenancy Core:** `User`, `WorkspaceMember`, `AuthSession`, `AuthToken`, `src/proxy.ts`, `/api/auth/*`, `/api/signup`, dan halaman Auth (`/login`, `/signup`, `/forgot`, `/reset`, `/verify-email`, `/auth/magic`).
+- [ ] **CRUD `Product`:** SKU, `basePrice`, `minPrice`, `maxDiscountPct`, deskripsi terverifikasi, dan `verifiedFacts` untuk auditor.
+- [ ] **AI Draft Engine & Fact/Price Auditor:** OpenAI-compatible client (`zod` structured output + fallback deterministik bila `LLM_API_KEY` kosong) dengan verifikasi harga & fakta DB sebelum draf disimpan.
+- [ ] **Intent Classifier Hybrid:** LLM fallback saat `classifyIntent` deterministik menghasilkan `"other"`.
+- [ ] **API & UI `DealOffer` + Simulator DB-Backed:** Pembuatan `DealOffer` tervalidasi guardrail dan simulator workspace yang membaca produk nyata dari PostgreSQL.
 
 ### Phase 2 — Owner Outbox & Pipeline Dashboard
 - [ ] Outbox Review UI (`Approve`, `Edit`, `Reject`, diff tracking `aiBody` vs `body`).
 - [ ] Pipeline Board / Table (`new -> contacted -> qualifying -> negotiating -> proposal_sent -> payment_pending -> won | lost`).
 - [ ] Audit trail percakapan penuh per lead (inbound + outbound + catatan internal).
 
-### Phase 3 — Live Channel & Payment Adapters
+### Phase 3 — Live Channel, Payment Adapters & Multi-Tenant Prep
 - [ ] Implementasi `ChannelAdapter` pilihan (WhatsApp / Email) + pacing, quiet hours, dan `STOP` opt-out.
 - [ ] Implementasi `PaymentAdapter` pilihan (Midtrans / Xendit / Stripe) + webhook verifikasi tanda tangan untuk auto-mark `won`.
+- [ ] Aktivasi penuh mode `multi` + Hub (`/home`, `/new`, `/organizations`) + Platform Superadmin (`/admin/*`).
 
 ### Phase 4 — Lead Acquisition & Knowledge Memory
 - [ ] Impor CSV/API dan modul sumber prospek (crawler website / Google Places / Maps adapter).
 - [ ] Knowledge Base + `pgvector` untuk pencarian FAQ/studi kasus dan penyesuaian gaya bahasa owner.
+
+---
+
+## 4. Rencana Eksekusi Hari Ini (Linear & Paralel: Codexy & Brian)
+
+Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `react-hot-toast`, `server-only`, `tsx`) sudah terpasang dan koneksi PostgreSQL (`aurpact-db`) sudah terverifikasi.
+
+> **Aturan Eksekusi:**
+> - **Linear:** `Wave 1 (Codexy)` → `Wave 2 (Codexy & Brian paralel)` → `Wave 3 (Brian)`.
+> - **Kepemilikan File Ketat:** Codexy hanya menyentuh `prisma/schema.prisma`, `src/proxy.ts`, `src/lib/*`, dan `src/app/api/*`. Brian hanya menyentuh `src/app/(auth/orgs/dash pages)`, `src/components/*`, `prisma/seed.ts`, dan `tests/*`. Tidak ada file yang diedit bersamaan.
+
+### Wave 1 — Codexy: Schema, Auth Core, `src/proxy.ts`, & Auth APIs
+1. **Update `prisma/schema.prisma` & push ke DB:**
+   - Tambah `User`, `WorkspaceMember` (`owner | admin | operator | viewer`), `AuthSession`, `AuthToken` (`email_verify | password_reset | magic_login`).
+   - Perluas `Workspace` (`ownerId`, `members`), `Product` (`verifiedFacts String[] @default([])`, `createdById`), `DealOffer` & `OutboundDraft` (`auditorPassed`, `auditorNotes`).
+   - Jalankan `npx prisma generate && npx prisma db push`.
+2. **Auth & Security Libraries (`src/lib/auth/`):**
+   - `password.ts`: `node:crypto` `scrypt` + `timingSafeEqual`.
+   - `tokens.ts`: `jose` (`SignJWT`/`jwtVerify` HS256 memakai `AUTH_SECRET`) + opaque refresh/verify token + SHA-256 hash.
+   - `cookies.ts`: Prefix `AP_access`, `AP_refresh`, `AP_session` (non-`httpOnly` marker), `AP_org`, `AP_tenancy` (`single`), plus dual-clear helper.
+   - `csrf.ts`: `isCrossSiteRequest(request)` untuk state-changing auth requests.
+   - `redirects.ts`: `safeRedirectUrl`, `defaultPostAuthPath` (`/dash` di mode `single`).
+   - `session.ts`: `getServerSession()`, `requireAuth()`, `requireWorkspaceMember(orgslug, minRole)`.
+3. **Middleware Next.js 16 (`src/proxy.ts`):**
+   - Adaptasi dari `aurenacademy/apps/web/proxy.ts` untuk `INSTANCE_TENANCY="single"` (default slug `aurenco-core`, tetap siap baca `multi` nanti).
+   - **Rules:**
+     - `/` tetap pass-through ke `src/app/page.tsx` (Landing Page).
+     - `/health` → rewrite `/api/health`.
+     - `/redirect_from_auth` → validasi `?next` same-origin, tolak open redirect.
+     - `/login`, `/signup`, `/forgot`, `/reset`, `/verify-email` → rewrite ke `/auth/*` + set `x-ap-*` headers & `AP_org` cookie (jika punya `AP_session` di `/login`, redirect ke `/dash`).
+     - `/auth/magic`, `/auth/sso/*`, `/auth/token-exchange` → pass-through (**exclude** `/auth/callback/google`).
+     - `/home`, `/admin/*` (saat `single`) → redirect ke `/dash` (atau `/login` jika belum ada sesi).
+     - `/dash` & `/dash/*` (saat `single`) → rewrite ke `/orgs/${DEFAULT_WORKSPACE_SLUG}/dash/*` + set `x-ap-org` header.
+     - `/orgs/[orgslug]/*` → teruskan dengan `x-ap-org` header.
+4. **Auth API Route Handlers (`src/app/api/`):**
+   - `POST /api/auth/login` → verifikasi user + password, simpan `AuthSession`, set cookies (`AP_access`, `AP_refresh`, `AP_session=1`).
+   - `POST /api/signup` → buat `User`, hubungkan ke workspace default `aurenco-core` (buat otomatis jika belum ada sebagai `owner` untuk user pertama, selain itu `operator` atau tolak jika invite-only diaktifkan), set session cookies.
+   - `POST /api/auth/logout` → revoke `AuthSession` + clear auth cookies.
+   - `GET|POST /api/auth/refresh` → fast-path jika `AP_access` masih valid >2 menit, else rotate `AP_refresh`; hanya clear cookies pada `401/403` terminal.
+   - `GET /api/auth/session` → `{ user, workspaces, currentWorkspace }` (tanpa hash/secret).
+   - `POST /api/auth/forgot`, `POST /api/auth/reset`, `POST /api/auth/verify-email`, `POST|GET /api/auth/magic-link` (mode dev dapat mengembalikan `debugToken` bila `NODE_ENV !== "production"` agar mudah diuji tanpa SMTP).
+
+### Wave 2A (Paralel dengan 2B) — Codexy: Phase 1 Backend (Catalog, AI Brain, Auditor, DealOffer)
+1. **AI & Dealing Engine (`src/lib/ai/` & `src/lib/dealing/`):**
+   - `src/lib/ai/client.ts`: OpenAI-compatible HTTP client (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`), `zod` schema validation, graceful fallback jika `LLM_API_KEY` kosong.
+   - `src/lib/dealing/auditor.ts`: **Fact & Price Auditor** — verifikasi klaim harga/diskon terhadap `Product` (`basePrice`, `minPrice`, `maxDiscountPct`) dan fakta terhadap `Product.verifiedFacts` + `Product.description`.
+   - `src/lib/dealing/brain.ts`: `classifyIntentWithFallback()` (deterministik dulu, LLM hanya jika `"other"`), `generateDealReply()` (buat `OutboundDraft` + audit trail + `DealOffer` jika valid).
+2. **Workspace Phase 1 APIs (`src/app/api/orgs/[orgslug]/`):**
+   - `products/route.ts` (`GET`, `POST`) & `products/[productId]/route.ts` (`GET`, `PATCH`, `DELETE`): CRUD `Product` dengan validasi `zod` (`minPrice <= basePrice`, `maxDiscountPct` 0..100, `verifiedFacts`).
+   - `offers/route.ts` (`GET`, `POST`): Validasi `validateOfferPrice` + opsional `MockPaymentAdapter.createPaymentLink()`, simpan `DealOffer`.
+   - `dealing/simulate/route.ts` (`POST`): Dealing Brain berbasis DB (terima `productId`, `leadId`/`leadName`, `message`, `requestedDiscountPct`, `persist?: boolean`).
+
+### Wave 2B (Paralel dengan 2A) — Brian: Route Tree (dari `aurenacademy`) & Auth/Dash Shell
+1. **Auth Client Context & UI Components (`src/components/`):**
+   - `src/lib/utils.ts`: `cn()` (`clsx` + `tailwind-merge`).
+   - `src/components/Contexts/AuthContext.tsx`: Adaptasi dari `aurenacademy` (session state, `signIn`, `signUp`, `signOut`, `refreshSession`, broadcast channel sync — tanpa Google OAuth).
+   - `src/components/Auth/AuthShell.tsx`: Split auth layout bergaya Obsidian–Cobalt (`AurpactMark`, `Albert Sans`).
+   - `src/components/Security/AuthGate.tsx`: Pelindung route `/orgs/[orgslug]/dash/*` (redirect ke `/login?next=...` bila unauthenticated).
+2. **Auth Pages (`src/app/auth/`):**
+   - `layout.tsx`, `login/page.tsx`, `signup/page.tsx`, `forgot/page.tsx`, `reset/page.tsx`, `verify-email/page.tsx`, `magic/page.tsx` (tanpa tombol Google).
+3. **Workspace Portal & Dashboard Shell (`src/app/orgs/[orgslug]/`):**
+   - `layout.tsx`, `(withmenu)/layout.tsx`, `(withmenu)/page.tsx` (portal katalog workspace).
+   - `dash/layout.tsx` (sidebar navigasi: Overview, Products, Simulator, Offers, Outbox [Phase 2], Leads [Phase 2], Users, Settings, Account + tombol Logout).
+   - `dash/page.tsx`, `dash/users/page.tsx`, `dash/org/page.tsx`, `dash/account/page.tsx`.
+   - `dash/outbox/page.tsx` & `dash/leads/page.tsx` (shell Phase 2 agar tidak ada broken link).
+
+### Wave 3 — Brian: Phase 1 Dashboard UI, Seeding, Tests & Verifikasi Akhir
+1. **Phase 1 UI Pages (`src/app/orgs/[orgslug]/dash/`):**
+   - `products/page.tsx`: Tabel & form modal/drawer CRUD `Product` (SKU, harga, `minPrice`, `maxDiscountPct`, `verifiedFacts`, status aktif).
+   - `simulator/page.tsx`: Dealing Brain Console terhubung ke `/api/orgs/[orgslug]/dealing/simulate` (pilih produk DB, uji pesan, lihat intent, stage, hasil Fact/Price Auditor, dan simpan draft/offer).
+   - `offers/page.tsx`: Tabel `DealOffer` + form buat penawaran terkunci guardrail.
+2. **Database Seed (`prisma/seed.ts`):**
+   - Idempotent seed: workspace `aurenco-core`, owner default (`owner@aurpact.local`), dan 2 produk sampel (`Aurpact Growth Plan`, `Aurpact Enterprise Setup`) beserta `verifiedFacts`.
+3. **Automated Tests (`tests/`):**
+   - `tests/auth-security.test.ts`: hashing `scrypt`, JWT sign/verify, CSRF cross-origin reject, open-redirect sanitizer.
+   - `tests/proxy-routing.test.ts`: aturan rewrite `/login`, `/dash`, `/health`, `/redirect_from_auth`, dan non-eksistensi Google route.
+   - `tests/phase1-guardrails.test.ts`: Fact/Price Auditor, hybrid `classifyIntentWithFallback`, validasi `Product` & `DealOffer`.
+4. **Verifikasi Gate:**
+   - `npx prisma generate && npx prisma db push && npm run db:seed`
+   - `npm run typecheck && npm test && npm run build`
+   - Smoke test alur browser: `/` → `/login` / `/signup` → `/dash/products` → `/dash/simulator` → `/dash/offers`.

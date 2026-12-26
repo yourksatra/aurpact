@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 export function WorkspaceCta({
@@ -54,7 +55,8 @@ export function WorkspaceCta({
               Siapkan workspace Aurpact
             </h3>
             <p className="mt-2 text-[13px] leading-snug text-[#52525B]">
-              Phase 0 berjalan lokal tanpa memerlukan koneksi channel eksternal.
+              Berjalan dalam mode single-tenant untuk operasional internal
+              Aurenco sebelum ekspansi multi-tenant SaaS.
             </p>
 
             <div className="mt-5">
@@ -104,17 +106,31 @@ export function WorkspaceCta({
                   }`}
                 >
                   <span className="sm:hidden">SaaS</span>
-                  <span className="hidden sm:inline">Multi-Tenant SaaS</span>
+                  <span className="hidden sm:inline">Multi-Tenant (Roadmap)</span>
                 </button>
               </div>
+              {mode === "saas" && (
+                <p className="mt-2 text-[12px] leading-snug text-[#52525B]">
+                  Mode Multi-Tenant &amp; Superadmin dijadwalkan setelah
+                  operasional internal (single-tenant) stabil.
+                </p>
+              )}
             </div>
 
-            <button
-              type="submit"
-              className="btn-press mt-6 inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#09090B] px-5 text-[15px] font-medium text-white hover:bg-[#18181B]"
-            >
-              Terapkan ke Simulator
-            </button>
+            <div className="mt-6 flex flex-col gap-2.5">
+              <button
+                type="submit"
+                className="btn-press inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#09090B] px-5 text-[15px] font-medium text-white hover:bg-[#18181B]"
+              >
+                Terapkan ke Simulator
+              </button>
+              <Link
+                href="/login"
+                className="btn-press inline-flex h-11 w-full items-center justify-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-5 text-[15px] font-medium text-[#09090B] hover:bg-[#F1F5F9]"
+              >
+                Masuk ke Dashboard Workspace
+              </Link>
+            </div>
           </form>
         </div>
       </div>

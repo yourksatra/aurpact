@@ -20,8 +20,8 @@ const FAQS = [
     a: "Ya. Aurpact ditulis bersih dalam satu stack TypeScript tanpa ketergantungan lisensi AGPL pihak ketiga dan sudah memiliki isolasi multi-tenant berbasis Workspace sejak Phase 0.",
   },
   {
-    q: "Apa saja yang sudah berjalan di Phase 0 sekarang?",
-    a: "Fondasi Next.js, schema Prisma PostgreSQL, state machine negosiasi, guardrail diskon, kontrak adapter mock, unit test bawaan Node, serta simulator interaktif pada halaman ini.",
+    q: "Bagaimana fondasi operasional Aurpact disusun?",
+    a: "Fondasi inti mencakup Next.js 16 App Router, schema Prisma PostgreSQL, state machine negosiasi, guardrail diskon, kontrak adapter mock, unit test bawaan Node, serta simulator interaktif dan katalog produk untuk tim internal.",
   },
 ] as const;
 
@@ -32,7 +32,7 @@ export function FaqIndex() {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="px-6 py-16 md:px-10 md:py-24"
+      className="border-t border-slate-300 px-6 py-16 md:px-10 md:py-24"
     >
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-5">

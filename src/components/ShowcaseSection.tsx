@@ -2,7 +2,7 @@ const FACTS = [
   { label: "Stack", value: "Next.js 16 · TypeScript" },
   { label: "Data", value: "Prisma · PostgreSQL" },
   { label: "Integrasi", value: "Channel & Payment adapter" },
-  { label: "Status", value: "Phase 0 · internal Aurenco" },
+  { label: "Status", value: "Phase 1 · Operasional internal Aurenco" },
 ] as const;
 
 export function ShowcaseSection() {

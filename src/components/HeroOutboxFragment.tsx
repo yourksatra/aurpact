@@ -51,7 +51,7 @@ export function HeroOutboxFragment() {
           </span>
         </div>
 
-        <div className="ui-divider grid gap-3 pt-4 sm:grid-cols-2">
+        <div className="grid gap-3 border-t border-[#E2E8F0] pt-4 sm:grid-cols-2">
           <div className="ui-sub p-3">
             <p className="text-[12px] text-[#52525B]">AI Draft Offer</p>
             <p className="tabular mt-0.5 text-[14px] font-semibold text-[#09090B]">
@@ -120,6 +120,18 @@ export function HeroOutboxFragment() {
           >
             Reject
           </button>
+          {status !== "pending" && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false);
+                setStatus("pending");
+              }}
+              className="btn-press ml-auto inline-flex h-10 items-center rounded-lg px-2.5 text-[13px] font-medium text-[#52525B] hover:text-[#09090B]"
+            >
+              Reset
+            </button>
+          )}
         </div>
       </div>
     </div>

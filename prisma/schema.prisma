@@ -14,6 +14,9 @@ model Workspace {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  ownerId  String?
+  owner    User?             @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  members  WorkspaceMember[]
   products Product[]
   leads    Lead[]
 
@@ -22,6 +25,9 @@ model Workspace {
 
 model Product {
   id             String   @id @default(cuid())
+  verifiedFacts  String[] @default([])
+  createdById    String?
+  createdBy      User?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
   sku            String
   name           String
   description    String
@@ -65,7 +71,7 @@ model Lead {
 
 model ConversationMessage {
   id        String   @id @default(cuid())
-  direction String   // inbound | outbound
+  direction String // inbound | outbound
   body      String
   intent    String?
   stage     String?
@@ -79,16 +85,18 @@ model ConversationMessage {
 }
 
 model OutboundDraft {
-  id           String    @id @default(cuid())
-  body         String
-  aiBody       String?
-  stage        String
-  status       String    @default("draft") // draft | approved | sent | rejected
-  requiresHitl Boolean   @default(true)
-  approvedAt   DateTime?
-  sentAt       DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  auditorPassed Boolean   @default(false)
+  auditorNotes  String[]  @default([])
+  id            String    @id @default(cuid())
+  body          String
+  aiBody        String?
+  stage         String
+  status        String    @default("draft") // draft | approved | sent | rejected
+  requiresHitl  Boolean   @default(true)
+  approvedAt    DateTime?
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   lead   Lead   @relation(fields: [leadId], references: [id], onDelete: Cascade)
   leadId String
@@ -98,13 +106,15 @@ model OutboundDraft {
 }
 
 model DealOffer {
-  id           String   @id @default(cuid())
-  offeredPrice Int
-  discountPct  Int      @default(0)
-  paymentUrl   String?
-  status       String   @default("pending") // pending | approved | paid | expired
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  auditorPassed Boolean  @default(false)
+  auditorNotes  String[] @default([])
+  id            String   @id @default(cuid())
+  offeredPrice  Int
+  discountPct   Int      @default(0)
+  paymentUrl    String?
+  status        String   @default("pending") // pending | approved | paid | expired
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   lead      Lead    @relation(fields: [leadId], references: [id], onDelete: Cascade)
   leadId    String
@@ -112,4 +122,74 @@ model DealOffer {
   productId String
 
   @@map("deal_offers")
+}
+
+enum WorkspaceRole {
+  owner
+  admin
+  operator
+  viewer
+}
+
+enum AuthTokenType {
+  email_verify
+  password_reset
+  magic_login
+}
+
+model User {
+  id              String            @id @default(cuid())
+  email           String            @unique
+  name            String
+  passwordHash    String
+  emailVerifiedAt DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  ownedWorkspaces Workspace[]
+  memberships     WorkspaceMember[]
+  sessions        AuthSession[]
+  tokens          AuthToken[]
+  products        Product[]
+
+  @@map("users")
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(operator)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("workspace_members")
+}
+
+model AuthSession {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshHash String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([userId])
+  @@map("auth_sessions")
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String        @unique
+  type      AuthTokenType
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+
+  @@index([userId, type])
+  @@map("auth_tokens")
 }

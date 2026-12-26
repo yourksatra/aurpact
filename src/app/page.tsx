@@ -1,14 +1,14 @@
+import Link from "next/link";
 import { AurpactMark } from "@/components/AurpactMark";
 import { HeroOutboxFragment } from "@/components/HeroOutboxFragment";
 import { DealStateStrip } from "@/components/DealStateStrip";
 import { InteractiveSectionSync } from "@/components/InteractiveSectionSync";
-import { ShowcaseSection } from "@/components/ShowcaseSection";
 import { FaqIndex } from "@/components/FaqIndex";
 
 const NAV_LINKS = [
+  { href: "#deskripsi", label: "Tentang Aurpact" },
   { href: "#alur", label: "Alur" },
   { href: "#simulator", label: "Simulator" },
-  { href: "#fondasi", label: "Fondasi" },
   { href: "#faq", label: "FAQ" },
 ] as const;
 
@@ -42,9 +42,9 @@ const FLOW_STEPS = [
 ] as const;
 
 const FOOTER_LINKS = [
+  { href: "#deskripsi", label: "Tentang Aurpact" },
   { href: "#alur", label: "Empat tahap deal" },
   { href: "#simulator", label: "Simulator guardrail" },
-  { href: "#fondasi", label: "Fondasi merek" },
   { href: "#faq", label: "Pertanyaan umum" },
 ] as const;
 
@@ -83,18 +83,26 @@ export default function HomePage() {
           ))}
         </nav>
 
-        <a
-          href="#simulator"
-          className="btn-press inline-flex h-11 shrink-0 items-center rounded-lg bg-[#2563EB] px-4 text-[15px] font-medium text-white hover:bg-[#1D4ED8]"
-        >
-          Coba simulator
-        </a>
+        <div className="flex shrink-0 items-center gap-3">
+          <Link
+            href="/login"
+            className="hidden h-11 items-center rounded-lg px-3.5 text-[15px] font-medium text-[#09090B] transition-colors hover:bg-[#F4F4F5] sm:inline-flex"
+          >
+            Masuk
+          </Link>
+          <a
+            href="#simulator"
+            className="btn-press inline-flex h-11 shrink-0 items-center rounded-lg bg-[#2563EB] px-4 text-[15px] font-medium text-white hover:bg-[#1D4ED8]"
+          >
+            Coba simulator
+          </a>
+        </div>
       </header>
 
       {/* Mobile / tablet navigation row */}
       <nav
         aria-label="Navigasi bagian"
-        className="mt-4 flex flex-wrap gap-x-5 gap-y-1 px-6 text-[13px] text-[#3F3F46] md:px-10 lg:hidden"
+        className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 px-6 text-[13px] text-[#3F3F46] md:px-10 lg:hidden"
       >
         {NAV_LINKS.map((link) => (
           <a
@@ -105,6 +113,12 @@ export default function HomePage() {
             {link.label}
           </a>
         ))}
+        <Link
+          href="/login"
+          className="py-0.5 font-medium text-[#2563EB] transition-colors hover:text-[#1D4ED8] sm:hidden"
+        >
+          Masuk
+        </Link>
       </nav>
 
       <main id="atas">
@@ -128,12 +142,12 @@ export default function HomePage() {
                 >
                   Uji simulator guardrail
                 </a>
-                <a
-                  href="#alur"
+                <Link
+                  href="/login"
                   className="text-[15px] font-medium text-[#09090B] underline decoration-[#A1A1AA] underline-offset-4 transition-colors hover:decoration-[#09090B]"
                 >
-                  Lihat empat tahap deal
-                </a>
+                  Masuk ke workspace
+                </Link>
               </div>
 
               <dl className="settle mt-10 flex flex-wrap items-start gap-8 sm:gap-12">
@@ -156,11 +170,24 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* How it works: four plain columns + one live deal strip */}
+        <section
+          id="deskripsi"
+          aria-labelledby="deskripsi-heading"
+          className="grid gap-6 bg-[#101B32] px-6 py-12 text-white md:px-10 md:py-16 lg:grid-cols-2 lg:gap-12"
+        >
+          <h2 id="deskripsi-heading" className="type-head">Tentang Aurpact</h2>
+          <p className="type-body max-w-[54ch] self-center text-[#E2E8F0]">
+            Aurpact membantu tim penjualan Aurenco menyiapkan balasan untuk
+            calon pelanggan. Saat pelanggan menawar, tim bisa melihat harga
+            dasar, batas diskon, dan draf balasan dalam satu percakapan.
+            Pemilik workspace memutuskan penawaran yang layak diteruskan.
+          </p>
+        </section>
+
         <section
           id="alur"
           aria-labelledby="alur-heading"
-          className="px-6 py-16 md:px-10 md:py-24"
+          className="border-b border-slate-300 bg-slate-100 px-6 py-16 md:px-10 md:py-20"
         >
           <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
             <h2
@@ -178,29 +205,28 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 md:mt-12 lg:grid-cols-4">
-            {FLOW_STEPS.map((step) => (
-              <div
+          <ol className="mt-10 grid gap-px overflow-hidden rounded-xl border border-slate-300 bg-slate-300 sm:grid-cols-2 lg:grid-cols-4">
+            {FLOW_STEPS.map((step, index) => (
+              <li
                 key={step.name}
-                className="settle flex h-full flex-col"
+                className="flex flex-col bg-white p-5 md:p-6"
               >
-                <h3 className="type-sub text-[#09090B]">{step.name}</h3>
+                <h3 className="type-sub text-[#09090B]"><span className="mr-2 text-[#2563EB]">{index + 1}.</span>{step.name}</h3>
                 <p className="type-body mt-2.5 text-[#3F3F46]">{step.body}</p>
                 <p className="type-small mt-auto pt-3 font-medium text-[#18181B]">
                   {step.state}
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
 
           <div className="settle mt-10 md:mt-12">
             <DealStateStrip />
           </div>
         </section>
 
-        {/* Simulator, dark brand band, FAQ, cobalt workspace CTA */}
+        {/* Simulator, FAQ, cobalt workspace CTA */}
         <InteractiveSectionSync>
-          <ShowcaseSection />
           <FaqIndex />
         </InteractiveSectionSync>
       </main>
@@ -245,7 +271,23 @@ export default function HomePage() {
           <div className="lg:col-span-4">
             <p className="type-small font-medium text-[#09090B]">Operasional</p>
             <p className="type-small mt-3 text-[#3F3F46]">
-              Aurenco Internal · Phase 0
+              Aurenco Internal · Single-Tenant
+            </p>
+            <p className="type-small mt-2 text-[#3F3F46]">
+              Akses tim:{" "}
+              <Link
+                href="/login"
+                className="font-medium text-[#2563EB] underline decoration-[#93C5FD] underline-offset-4 transition-colors hover:decoration-[#2563EB]"
+              >
+                Masuk
+              </Link>{" "}
+              ·{" "}
+              <Link
+                href="/signup"
+                className="font-medium text-[#2563EB] underline decoration-[#93C5FD] underline-offset-4 transition-colors hover:decoration-[#2563EB]"
+              >
+                Daftar
+              </Link>
             </p>
             <p className="type-small mt-2 text-[#3F3F46]">
               Repositori:{" "}
@@ -263,8 +305,7 @@ export default function HomePage() {
 
         <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="type-micro text-[#52525B]">
-            © 2026 Aurenco. Aurpact masih dalam tahap Phase 0 untuk operasional
-            internal.
+            © 2026 Aurenco. Aurpact — Human-Governed AI Sales &amp; Dealing OS.
           </p>
           <a
             href="#atas"

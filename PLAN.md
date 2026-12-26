@@ -162,3 +162,56 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
 - Verifikasi: `pnpm typecheck` lolos; `pnpm test` 25/25 lolos; `prisma db push` sinkron; `pnpm db:seed` idempotent (2× jalan); smoke browser login → CRUD produk → simulator → buat penawaran → logout lolos termasuk viewport mobile 390px tanpa overflow.
 - Catatan lingkungan: `next build` default Turbopack gagal karena sandbox menolak binding port worker CSS (`EPERM`); `next build --webpack` lolos penuh. Jalankan build di shell pengguna biasa atau pakai `--webpack` bila menemui panic yang sama.
 - Kredensial seed lokal: `owner@aurpact.local` / `AurpactOwner2026!` (dapat dioverride via `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD`).
+
+---
+
+## 6. Rencana Redesign Landing Page — Animasi Demo Ala Nullify (Tugas Codexy)
+
+**Referensi Animasi:** `https://supply.madebyoversight.com/templates?t=nullify` (Nullify by Oversight — SaaS clean aesthetic, smooth hero entrance, sticky scroll-triggered transitions, bento feature cards).
+**Referensi Warna Wajib:** Color plate resmi Aurpact (`asset-dev/color-plate.jpeg`):
+- Obsidian `#09090B`, Zinc-900 `#18181B`, Zinc-600 `#3F3F46`, Zinc-500 `#71717A`, Zinc-100 `#F4F4F5`, Zinc-50 `#FAFAFA`
+- Cobalt `#2563EB` (`hover #1D4ED8`, teks putih), Blue-500 `#3B82F6`, Blue-400 `#60A5FA` (teks aksen di surface gelap), Blue-100 `#DBEAFE`
+- Emerald `#10B981` (`#D1FAE5`/`#065F46`), Amber `#F59E0B` (`#FEF3C7`/`#92400E`), Rose `#EF4444` (`#FEE2E2`/`#991B1B`), Indigo `#6366F1`
+- Surface: White `#FFFFFF`, Slate-100 `#F1F5F9`, Slate-200 `#E2E8F0`, Slate-300 `#CBD5E1`
+**Motif UI Dipertahankan:** Geometri `ui-baru.webp` (`rounded-[28px]`/`rounded-[22px]`/`rounded-[16px]`, pill controls, `PipelineFunnelBar`, `StatusGaugeCard`, `DarkActivityPanel`, `RecordCard`).
+
+### Scope & Target Implementasi (Codexy)
+- [x] **Hero Entrance & Live Demo Window (`#atas`):** Headline tajam + CTA (`Coba demo interaktif`, `Masuk`) + preview jendela produk Aurpact yang beranimasi halus menampilkan alur singkat (pesan Budi masuk → cek guardrail DB → draf Rp 2.125.000 siap ditinjau owner). Gunakan `transform`-only animation agar tetap tampil `opacity: 1` sejak frame awal.
+- [x] **Scroll dan scrollback:** Posisi visual setiap bagian mengikuti posisi gulir. Di desktop dan tablet, monitor 16:9 Simulator dan Outbox bergeser dari tengah ke sisi berlawanan untuk membuka teks. Saat digulir balik, keduanya kembali ke tengah. Cuplikan Ringkasan, Leads, Simulator, Outbox, dan Penawaran diambil langsung dari workspace lokal yang berisi delapan lead seed dalam delapan tahap.
+- [x] **Bento Grid Fitur Produk:** Kartu bento modern (`rounded-[22px]`) untuk menampilkan 4 kapabilitas inti (Katalog & Guardrail Harga, Dealing Brain & Fact Auditor, Approval Outbox HITL, Adapter Channel & Payment) dengan micro-interaction hover yang halus.
+- [x] **Interactive Simulator (`#simulator`):** Desktop mulai 1024 px menampilkan hasil statis Simulator dan Outbox tanpa kontrol. Tablet dan ponsel menyediakan slider diskon serta simulasi persetujuan dan pembayaran.
+- [x] **FAQ & CTA WhatsApp (`#faq`, `#mulai`):** Pertahankan alur PAS, navigasi bab `LandingChapters`, CTA WhatsApp Bisnis Auren (`https://wa.me/6281930383099`), serta link `/login` dan `/signup`.
+
+### Kepemilikan File
+- `src/app/page.tsx`
+- `src/components/LandingChapters.tsx`
+- `src/components/LandingMotion.tsx`
+- `src/components/NullifyLandingSections.tsx`
+- `src/components/NullifyMonitor.tsx`
+- `public/demo/aurpact-dashboard/*.webp`
+- `src/components/HeroOutboxFragment.tsx`
+- `src/components/DealStateStrip.tsx`
+- `src/components/PinnedSimulator.tsx`
+- `src/components/InteractiveSectionSync.tsx`
+- `src/components/FaqIndex.tsx`
+- `src/components/WorkspaceCta.tsx`
+- `src/app/globals.css` (hanya penambahan keyframes/utility animasi minimal untuk landing page; jangan ubah token palet resmi)
+
+### Batasan Teknis & Verifikasi
+- Wajib mendukung `@media (prefers-reduced-motion: reduce)` dan tidak memakai `opacity: 0` reveal gate yang menyembunyikan konten bawah pada tangkapan layar penuh/SSR.
+- Pastikan tidak ada horizontal overflow atau error hydration pada viewport `1440px`, `768px`, `390px`, dan ukuran minimum ponsel `360 × 800 px`.
+- Jalankan setelah selesai:
+  - `npm run typecheck`
+  - `npm test` (minimal seluruh 34/34 test tetap lulus)
+  - `npx next build --webpack`
+  - `git diff --check`
+  - Verifikasi visual Chromium pada `/`: cek animasi hero entrance, scroll maju dan mundur dari hero hingga footer, rasio monitor 16:9, tanggal pada menu bar, interaksi slider `#simulator`, dan tautan CTA/auth.
+
+
+### Hasil implementasi dan verifikasi
+
+- [x] Emulasi ponsel sentuh Chromium 360 × 800 px lulus dari navbar hingga footer. Empat layar monitor tampil utuh, delapan bagian merespons gulir dua arah, dan demo diskon serta persetujuan sampai Lunas berfungsi.
+- Landing page `/` memakai entrance hero dan gerakan yang mengikuti posisi scroll dalam dua arah. Preview perangkat dihapus. Ketujuh cuplikan berasal dari dashboard lokal `Aurenco Core` dengan delapan lead dan delapan tahap pipeline. Simulator dijalankan dengan penyimpanan dimatikan. Cuplikan Terkirim dan Lunas memakai catatan seed yang sudah ada.
+- Typecheck, `npm test`, hitungan individual 34/34, build produksi Webpack, dan `git diff --check` lulus.
+- Referensi Nullify dibuka langsung di Chromium pada 1440, 768, dan 390 px, lalu ditinjau saat gulir turun dan kembali ke atas. Monitor 16:9 Simulator dan CTA dipotong di sisi kanan pada desktop, sedangkan Outbox dipotong di kiri. Di tablet, monitor Simulator dan Outbox bergeser hingga sebagian kecil terlihat. Di ponsel di bawah 768 px, monitor tampil utuh di bawah kontrol dan bergerak vertikal saat digulir. Mode reduced motion menampilkan teks dan monitor berurutan. Menu bar mock menampilkan tanggal utuh. Kaki monitor memakai penyangga logam dan alas dengan lebar proporsional.
+- Chromium pada build produksi lulus di 1440, 768, 390, dan 320 px. Delapan bagian bergerak mengikuti posisi gulir saat turun dan kembali ke atas. Mode reduced motion, tanggal, rasio layar, interaksi demo, navigasi, dan tujuan WhatsApp terverifikasi. Tidak ditemukan overflow horizontal atau error runtime dan hydration.

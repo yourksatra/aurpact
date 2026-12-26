@@ -33,6 +33,7 @@
 5. **Top Pill Bar**: tombol bulat `←`, pill tabs (`Pipeline` / `Outbox` / `Produk`), tombol aksi bulat `+`, filter, dan `Export`.
 
 - [x] **Audit palet dan motif.** Token shell, charcoal, mist, electric yellow, serta status dipakai pada shell, kartu, dan kontrol. Funnel, gauge, aktivitas, distribusi kanal, kartu rekam, dan toolbar tersedia sebagai komponen bersama. `ui-baru.webp` tetap menjadi referensi di root proyek.
+- [x] **Demo interaktif landing page (Codexy).** Entrance hero, tujuh cuplikan dashboard lokal, animasi scroll dan scrollback, bento fitur, serta simulator tersedia pada `/`. Simulator dan Outbox menampilkan cuplikan statis di desktop dan kontrol interaktif di tablet serta ponsel. Monitor utuh di bawah kontrol sudah diuji pada ukuran minimum ponsel 360 × 800 px. Gerak monitor dua arah diuji di Chromium. Bukti tercatat di [PLAN.md Bagian 6](./PLAN.md#6-rencana-redesign-landing-page--animasi-demo-ala-nullify-tugas-codexy).
 
 ---
 

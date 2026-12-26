@@ -243,13 +243,13 @@ export default function ProductsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Katalog &amp; guardrail harga
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Produk
           </h1>
-          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#52525B]">
             Harga dasar, harga lantai, batas diskon, dan fakta terverifikasi yang
             dipakai Fact &amp; Price Auditor sebelum draf AI dibuat.
           </p>
@@ -258,7 +258,7 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#EAE200]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#1D4ED8]"
           >
             <Plus size={16} aria-hidden="true" />
             Tambah produk
@@ -269,7 +269,7 @@ export default function ProductsPage() {
       {!canEdit ? (
         <Alert
           tone="info"
-          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+          className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
           Peran Viewer hanya dapat melihat katalog. Hubungi Owner atau Admin workspace
           untuk mengubah produk.
@@ -305,7 +305,7 @@ export default function ProductsPage() {
             canEdit ? (
               <Button
                 onClick={openCreate}
-                className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200]"
+                className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
               >
                 <Plus size={16} aria-hidden="true" />
                 Tambah produk pertama
@@ -316,13 +316,13 @@ export default function ProductsPage() {
       ) : !loadError ? (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#1F242A] px-3.5 py-1.5 text-[12px] font-semibold text-white">
+            <span className="rounded-full bg-[#09090B] px-3.5 py-1.5 text-[12px] font-semibold text-white">
               {products.length} SKU
             </span>
-            <span className="rounded-full bg-[#DDF2B5] px-3.5 py-1.5 text-[12px] font-semibold text-[#2D4711]">
+            <span className="rounded-full bg-[#D1FAE5] px-3.5 py-1.5 text-[12px] font-semibold text-[#065F46]">
               {activeCount} aktif
             </span>
-            <span className="rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#525A62]">
+            <span className="rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#52525B]">
               {products.length - activeCount} nonaktif
             </span>
           </div>
@@ -347,7 +347,7 @@ export default function ProductsPage() {
                       <button
                         type="button"
                         onClick={() => openEdit(product)}
-                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6]"
+                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6]"
                       >
                         <Pencil size={13} aria-hidden="true" />
                         Ubah
@@ -366,20 +366,20 @@ export default function ProductsPage() {
                     </div>
                   ) : undefined}
                 >
-                  <p className="mt-3 text-[13px] text-[#4B5563]">{product.description}</p>
+                  <p className="mt-3 text-[13px] text-[#3F3F46]">{product.description}</p>
                   {product.verifiedFacts.length > 0 ? (
                     <ul className="mt-3 flex flex-wrap gap-1.5">
                       {product.verifiedFacts.slice(0, 4).map((fact) => (
                         <li
                           key={fact}
-                          className="max-w-full truncate rounded-full bg-black/[0.04] px-2.5 py-1 text-[11.5px] text-[#4B5563]"
+                          className="max-w-full truncate rounded-full bg-black/[0.04] px-2.5 py-1 text-[11.5px] text-[#3F3F46]"
                           title={fact}
                         >
                           {fact}
                         </li>
                       ))}
                       {product.verifiedFacts.length > 4 ? (
-                        <li className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[11.5px] text-[#4B5563]">
+                        <li className="rounded-full bg-black/[0.04] px-2.5 py-1 text-[11.5px] text-[#3F3F46]">
                           +{product.verifiedFacts.length - 4} lagi
                         </li>
                       ) : null}
@@ -417,7 +417,7 @@ export default function ProductsPage() {
             <Button
               type="submit"
               form="product-form"
-              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+              className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
               disabled={saving}
             >
               {saving ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah produk"}
@@ -540,12 +540,12 @@ export default function ProductsPage() {
             />
           </Field>
 
-          <label className="flex items-center gap-2.5 text-[14px] text-[#1F242A]">
+          <label className="flex items-center gap-2.5 text-[14px] text-[#09090B]">
             <input
               type="checkbox"
               checked={form.active}
               onChange={(e) => setForm({ ...form, active: e.target.checked })}
-              className="accent-[#1F242A] h-4 w-4 rounded border-[#CBD5E1]"
+              className="accent-[#09090B] h-4 w-4 rounded border-[#CBD5E1]"
             />
             Produk aktif dan tersedia untuk simulator
           </label>

@@ -16,26 +16,32 @@
   --amber: #f59e0b;
   --rose: #ef4444;
 
-  --ui-shell: #5c636a;
-  --ui-shell-soft: #4f565e;
-  --ui-dark: #2e343b;
-  --ui-dark-elevated: #363d45;
-  --ui-dark-hover: #3e464f;
-  --ui-mist: #dde3e8;
-  --ui-mist-border: #c8d0d8;
-  --ui-mist-hover: #d2dae0;
+  --ui-shell: #f1f5f9;
+  --ui-shell-soft: #e2e8f0;
+  --ui-dark: #09090b;
+  --ui-dark-elevated: #18181b;
+  --ui-dark-hover: #27272a;
+  --ui-mist: #f4f4f5;
+  --ui-mist-border: #e2e8f0;
+  --ui-mist-hover: #e2e8f0;
   --ui-white: #ffffff;
-  --ui-yellow: #f8f000;
-  --ui-yellow-hover: #eae200;
-  --ui-lime: #ddf2b5;
-  --ui-lime-dot: #65a30d;
-  --ui-lime-ink: #2d4711;
-  --ui-neutral-pill: #e5e9ed;
-  --ui-neutral-ink: #4b5563;
+  --ui-yellow: #2563eb;
+  --ui-yellow-hover: #1d4ed8;
+  --ui-blue-soft: #dbeafe;
+  --ui-blue-highlight: #60a5fa;
+  --ui-lime: #d1fae5;
+  --ui-lime-dot: #10b981;
+  --ui-lime-ink: #065f46;
+  --ui-amber-pill: #fef3c7;
+  --ui-amber-dot: #f59e0b;
+  --ui-amber-ink: #92400e;
+  --ui-neutral-pill: #f1f5f9;
+  --ui-neutral-ink: #3f3f46;
   --ui-alert-pill: #fee2e2;
   --ui-alert-ink: #991b1b;
-  --ui-ink: #1f242a;
-  --ui-muted: #525a62;
+  --ui-indigo: #6366f1;
+  --ui-ink: #09090b;
+  --ui-muted: #52525b;
   --ui-light-muted: #cbd5e1;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -290,8 +296,8 @@
   .hatch-pattern {
     background-image: repeating-linear-gradient(
       -45deg,
-      rgba(92, 99, 106, 0.24) 0px,
-      rgba(92, 99, 106, 0.24) 4px,
+      rgba(37, 99, 235, 0.14) 0px,
+      rgba(37, 99, 235, 0.14) 4px,
       transparent 4px,
       transparent 9px
     );
@@ -349,7 +355,7 @@ select:focus-visible {
 [data-surface="dark"] a:focus-visible,
 [data-surface="dark"] button:focus-visible,
 [data-surface="dark"] input:focus-visible {
-  outline: 2px solid var(--ui-yellow);
+  outline: 2px solid var(--ui-blue-highlight);
   outline-offset: 2px;
 }
 
@@ -370,6 +376,28 @@ select:focus-visible {
   outline-offset: 1px;
 }
 
+/* Scroll reveal (Nullify-like): visible by default, hidden only when JS ready */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.reveal-ready [data-reveal="soft"] {
+  transform: translate3d(0, 18px, 0);
+  transition-duration: 600ms;
+}
+.reveal-ready [data-reveal="scale"] {
+  transform: translate3d(0, 24px, 0) scale(0.985);
+  transition-duration: 800ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -382,6 +410,11 @@ select:focus-visible {
   [data-ui] .ui-bar,
   [data-ui] .ui-iconbtn {
     transition: none;
+  }
+  .reveal-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
 

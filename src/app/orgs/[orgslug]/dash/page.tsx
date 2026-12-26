@@ -229,13 +229,13 @@ export default function DashOverviewPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Ringkasan workspace
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             {workspace?.name ?? "Aurenco Core"}
           </h1>
-          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#52525B]">
             Pipeline leads, kesehatan guardrail, distribusi kanal, dan aktivitas terbaru
             workspace dalam satu layar.
           </p>
@@ -245,14 +245,14 @@ export default function DashOverviewPage() {
             type="button"
             onClick={() => setReload((n) => n + 1)}
             disabled={loading}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
           >
             <RefreshCw size={14} aria-hidden="true" className={loading ? "animate-spin" : undefined} />
             Segarkan
           </button>
           <Link
             href={`${base}/simulator`}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#EAE200]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#1D4ED8]"
           >
             <MessageSquare size={15} aria-hidden="true" />
             Buka simulator
@@ -282,36 +282,36 @@ export default function DashOverviewPage() {
         </div>
       ) : summary ? (
         <>
-          <section className="rounded-[22px] bg-white p-5 shadow-[0_1px_0_rgba(15,20,25,0.05)] sm:p-6">
+          <section className="rounded-[22px] bg-white p-5 shadow-[0_1px_0_rgba(9,9,11,0.05)] sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#09090B]">
                   Funnel pipeline
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-[#525A62]">
+                <p className="mt-0.5 text-[12.5px] text-[#52525B]">
                   Klik tahap untuk melihat lead pada tahap tersebut.
                 </p>
               </div>
-              <span className="tabular-nums rounded-full bg-[#1F242A] px-3.5 py-1 text-[12px] font-semibold text-[#F8F000]">
+              <span className="tabular-nums rounded-full bg-[#09090B] px-3.5 py-1 text-[12px] font-semibold text-[#60A5FA]">
                 {totalLeads} lead
               </span>
             </div>
 
             {totalLeads === 0 ? (
-              <div className="mt-4 flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#C8D0D8] bg-[#DDE3E8]/60 px-5 py-10 text-center">
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#1F242A]">
+              <div className="mt-4 flex flex-col items-center justify-center rounded-[18px] border border-dashed border-[#E2E8F0] bg-[#F4F4F5]/60 px-5 py-10 text-center">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#09090B]">
                   <Inbox size={18} aria-hidden="true" />
                 </span>
-                <p className="mt-3 text-[14px] font-semibold text-[#1F242A]">
+                <p className="mt-3 text-[14px] font-semibold text-[#09090B]">
                   Pipeline masih kosong
                 </p>
-                <p className="mt-1 max-w-[46ch] text-[13px] leading-relaxed text-[#525A62]">
+                <p className="mt-1 max-w-[46ch] text-[13px] leading-relaxed text-[#52525B]">
                   Tambahkan lead manual, impor CSV, atau jalankan simulator dengan opsi
                   simpan ke database untuk mengisi funnel.
                 </p>
                 <Link
                   href={`${base}/leads`}
-                  className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200]"
+                  className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
                 >
                   Kelola leads
                   <ArrowUpRight size={14} aria-hidden="true" />
@@ -325,28 +325,28 @@ export default function DashOverviewPage() {
               />
             )}
 
-            <dl className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#E5E9ED] pt-4 sm:grid-cols-4">
-              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-[#525A62]">Total leads</dt>
-                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+            <dl className="mt-5 grid grid-cols-2 gap-2.5 border-t border-[#F1F5F9] pt-4 sm:grid-cols-4">
+              <div className="rounded-[16px] bg-[#F4F4F5] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#52525B]">Total leads</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#09090B]">
                   {summary.totalLeads}
                 </dd>
               </div>
-              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-[#525A62]">Pemeriksaan auditor</dt>
-                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+              <div className="rounded-[16px] bg-[#F4F4F5] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#52525B]">Pemeriksaan auditor</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#09090B]">
                   {summary.guardrailChecks}
                 </dd>
               </div>
-              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-[#525A62]">Kanal aktif</dt>
-                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+              <div className="rounded-[16px] bg-[#F4F4F5] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#52525B]">Kanal aktif</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#09090B]">
                   {channels.filter((c) => c.count > 0).length}
                 </dd>
               </div>
-              <div className="rounded-[16px] bg-[#DDE3E8] px-3.5 py-2.5">
-                <dt className="text-[11px] font-medium text-[#525A62]">Aktivitas tercatat</dt>
-                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#1F242A]">
+              <div className="rounded-[16px] bg-[#F4F4F5] px-3.5 py-2.5">
+                <dt className="text-[11px] font-medium text-[#52525B]">Aktivitas tercatat</dt>
+                <dd className="tabular-nums mt-0.5 text-[18px] font-semibold text-[#09090B]">
                   {summary.recentActivity.total}
                 </dd>
               </div>
@@ -409,26 +409,26 @@ export default function DashOverviewPage() {
             </div>
           </div>
 
-          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-[#DDE3E8] px-5 py-4">
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-[22px] bg-[#F4F4F5] px-5 py-4">
             <div>
-              <h2 className="text-[14px] font-semibold text-[#1F242A]">
+              <h2 className="text-[14px] font-semibold text-[#09090B]">
                 Butuh tinjauan cepat?
               </h2>
-              <p className="mt-0.5 text-[12.5px] text-[#525A62]">
+              <p className="mt-0.5 text-[12.5px] text-[#52525B]">
                 Draf AI menunggu persetujuan Anda di Approval Outbox.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`${base}/outbox`}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2E343B] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#363D45]"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#09090B] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#18181B]"
               >
                 <Inbox size={14} aria-hidden="true" />
                 Buka Outbox
               </Link>
               <Link
                 href={`${base}/leads`}
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#F1F4F6]"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#09090B] transition-colors hover:bg-[#F1F4F6]"
               >
                 Lihat pipeline
                 <ArrowUpRight size={14} aria-hidden="true" />

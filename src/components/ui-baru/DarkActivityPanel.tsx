@@ -17,9 +17,9 @@ export interface DarkActivityItem {
 }
 
 const pillToneClasses: Record<DarkActivityTone, string> = {
-  lime: "bg-[#DDF2B5] text-[#2D4711]",
-  yellow: "bg-[#F8F000] text-[#1F242A]",
-  neutral: "bg-[#4F565E] text-[#CBD5E1]",
+  lime: "bg-[#D1FAE5] text-[#065F46]",
+  yellow: "bg-[#2563EB] text-white",
+  neutral: "bg-[#3F3F46] text-[#F4F4F5]",
   danger: "bg-[#FEE2E2] text-[#991B1B]",
 };
 
@@ -42,7 +42,7 @@ export function DarkActivityPanel({
     <section
       data-surface="dark"
       className={cn(
-        "flex flex-col rounded-[22px] bg-[#2E343B] p-5 text-white",
+        "flex flex-col rounded-[22px] bg-[#09090B] p-5 text-white",
         className
       )}
     >
@@ -51,14 +51,14 @@ export function DarkActivityPanel({
           {title}
         </h3>
         {counter ? (
-          <span className="rounded-full bg-[#363D45] px-3 py-1 tabular-nums text-[12px] font-semibold text-[#F8F000]">
+          <span className="rounded-full bg-[#18181B] px-3 py-1 tabular-nums text-[12px] font-semibold text-[#60A5FA]">
             {counter}
           </span>
         ) : null}
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-4 rounded-[16px] bg-[#363D45] px-4 py-6 text-center text-[13px] text-[#CBD5E1]">
+        <div className="mt-4 rounded-[16px] bg-[#18181B] px-4 py-6 text-center text-[13px] text-[#CBD5E1]">
           {emptyText}
         </div>
       ) : (
@@ -73,17 +73,17 @@ export function DarkActivityPanel({
                   type={interactive ? "button" : undefined}
                   onClick={interactive ? () => onItemClick?.(item) : undefined}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-[16px] bg-[#363D45] px-3.5 py-2.5 text-left transition-colors",
-                    interactive && "cursor-pointer hover:bg-[#3E464F]"
+                    "flex w-full items-center gap-3 rounded-[16px] bg-[#18181B] px-3.5 py-2.5 text-left transition-colors",
+                    interactive && "cursor-pointer hover:bg-[#27272A]"
                   )}
                 >
                   {item.icon ? (
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2E343B] text-[#F8F000]">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[#60A5FA]">
                       {item.icon}
                     </span>
                   ) : null}
                   {item.initials ? (
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#4F565E] text-[11px] font-semibold text-white">
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#3F3F46] text-[11px] font-semibold text-white">
                       {item.initials}
                     </span>
                   ) : null}

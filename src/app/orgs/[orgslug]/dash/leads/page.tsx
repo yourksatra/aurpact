@@ -170,12 +170,12 @@ function terminal(stage: string) {
 
 function pipelineTone(stage: string) {
   if (stage === "won")
-    return "bg-[#DDF2B5] text-[#2D4711]";
+    return "bg-[#D1FAE5] text-[#065F46]";
   if (stage === "lost") return "bg-[#FEE2E2] text-[#991B1B]";
   if (stage === "payment_pending" || stage === "proposal_sent")
-    return "bg-[#F8F000] text-[#1F242A]";
-  if (stage === "new") return "bg-[#1F242A] text-white";
-  return "bg-[#E5E9ED] text-[#4B5563]";
+    return "bg-[#2563EB] text-white";
+  if (stage === "new") return "bg-[#09090B] text-white";
+  return "bg-[#F1F5F9] text-[#3F3F46]";
 }
 
 function draftStatusLabel(status: string) {
@@ -201,14 +201,14 @@ function FunnelBar({
     <section aria-label="Funnel pipeline" className="rounded-[22px] bg-white p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+          <h2 className="text-[14px] font-semibold tracking-[-0.01em] text-[#09090B]">
             Pipeline leads
           </h2>
-          <p className="mt-0.5 text-[12px] text-[#525A62]">
+          <p className="mt-0.5 text-[12px] text-[#52525B]">
             Klik tahap untuk memfilter daftar lead.
           </p>
         </div>
-        <span className="tabular-nums rounded-full bg-[#DDE3E8] px-3 py-1 text-[12px] font-semibold text-[#1F242A]">
+        <span className="tabular-nums rounded-full bg-[#F4F4F5] px-3 py-1 text-[12px] font-semibold text-[#09090B]">
           {total} lead
         </span>
       </div>
@@ -411,13 +411,13 @@ export default function LeadsPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Pipeline &amp; Audit Trail
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Leads &amp; Pipeline
           </h1>
-          <p className="mt-1.5 max-w-[62ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[62ch] text-[14px] leading-relaxed text-[#52525B]">
             Pantau prospek dari pesan pertama sampai menang atau kalah. Buka detail
             untuk membaca percakapan, draf, penawaran, dan catatan internal.
           </p>
@@ -431,7 +431,7 @@ export default function LeadsPage() {
                 setImportResult(null);
                 setImportOpen(true);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6]"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6]"
             >
               <Upload size={15} aria-hidden="true" />
               Impor CSV
@@ -442,7 +442,7 @@ export default function LeadsPage() {
                 setAddError(null);
                 setAddOpen(true);
               }}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#EAE200]"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#1D4ED8]"
             >
               <Plus size={16} aria-hidden="true" />
               Lead baru
@@ -454,7 +454,7 @@ export default function LeadsPage() {
       {notice ? (
         <Alert
           tone="success"
-          className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]"
+          className="rounded-[16px] border-transparent bg-[#D1FAE5] text-[#065F46]"
         >
           <div className="flex items-center justify-between gap-3">
             <span>{notice}</span>
@@ -477,7 +477,7 @@ export default function LeadsPage() {
         onSelect={(stage) => setPipelineFilter(stage)}
       />
 
-      <div className="flex flex-col gap-2.5 rounded-[22px] bg-[#DDE3E8] p-2.5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2.5 rounded-[22px] bg-[#F4F4F5] p-2.5 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2">
           <div className="relative min-w-[190px] flex-1">
             <Search
@@ -490,7 +490,7 @@ export default function LeadsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Cari nama atau kontak…"
               aria-label="Cari lead"
-              className="h-10 rounded-full border-transparent bg-white pr-3.5 pl-9 text-[13px] shadow-none focus:border-[#1F242A]"
+              className="h-10 rounded-full border-transparent bg-white pr-3.5 pl-9 text-[13px] shadow-none focus:border-[#09090B]"
             />
           </div>
           <div className="relative">
@@ -503,7 +503,7 @@ export default function LeadsPage() {
               value={channelFilter}
               onChange={(e) => setChannelFilter(e.target.value)}
               aria-label="Filter kanal"
-              className="h-10 w-[155px] rounded-full border-transparent bg-white pr-8 pl-9 text-[13px] shadow-none focus:border-[#1F242A]"
+              className="h-10 w-[155px] rounded-full border-transparent bg-white pr-8 pl-9 text-[13px] shadow-none focus:border-[#09090B]"
             >
               <option value="">Semua kanal</option>
               {CHANNELS.map((channel) => (
@@ -517,7 +517,7 @@ export default function LeadsPage() {
             <button
               type="button"
               onClick={() => setPipelineFilter("")}
-              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#1F242A] px-3.5 text-[12px] font-semibold text-white"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#09090B] px-3.5 text-[12px] font-semibold text-white"
             >
               {PIPELINE_LABELS[pipelineFilter]}
               <X size={13} aria-hidden="true" />
@@ -532,7 +532,7 @@ export default function LeadsPage() {
             aria-label="Tampilan kartu"
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors",
-              view === "cards" ? "bg-[#1F242A] text-white" : "text-[#525A62] hover:bg-[#F1F4F6]"
+              view === "cards" ? "bg-[#09090B] text-white" : "text-[#52525B] hover:bg-[#F1F4F6]"
             )}
           >
             <LayoutGrid size={14} aria-hidden="true" />
@@ -545,7 +545,7 @@ export default function LeadsPage() {
             aria-label="Tampilan tabel"
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors",
-              view === "table" ? "bg-[#1F242A] text-white" : "text-[#525A62] hover:bg-[#F1F4F6]"
+              view === "table" ? "bg-[#09090B] text-white" : "text-[#52525B] hover:bg-[#F1F4F6]"
             )}
           >
             <List size={14} aria-hidden="true" />
@@ -582,7 +582,7 @@ export default function LeadsPage() {
           action={
             canEdit ? (
               <Button
-                className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200]"
+                className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
                 onClick={() => setAddOpen(true)}
               >
                 <Plus size={16} aria-hidden="true" />
@@ -615,7 +615,7 @@ export default function LeadsPage() {
                   </button>
                 )}
               >
-                <p className="mt-3 text-xs text-[#525A62]">
+                <p className="mt-3 text-xs text-[#52525B]">
                   {lead.needsReply ? "Perlu dibalas · " : ""}Diperbarui {formatDate(lead.updatedAt)}
                 </p>
               </RecordCard>
@@ -625,7 +625,7 @@ export default function LeadsPage() {
       ) : !loadError ? (
         <div className="overflow-x-auto rounded-[22px] bg-white">
           <table className="w-full min-w-[760px] border-collapse text-left text-[13.5px]">
-            <thead className="border-b border-[#E5E9ED] text-[11px] tracking-[0.08em] text-[#6B7280] uppercase">
+            <thead className="border-b border-[#F1F5F9] text-[11px] tracking-[0.08em] text-[#6B7280] uppercase">
               <tr>
                 <th className="px-5 py-3 font-semibold">Lead</th>
                 <th className="px-5 py-3 font-semibold">Kanal</th>
@@ -640,8 +640,8 @@ export default function LeadsPage() {
               {leads.map((lead) => (
                 <tr key={lead.id} className="border-b border-[#F1F4F6] last:border-0">
                   <td className="px-5 py-3.5">
-                    <p className="font-semibold text-[#1F242A]">{lead.name}</p>
-                    <p className="text-[12px] text-[#525A62]">{lead.contact}</p>
+                    <p className="font-semibold text-[#09090B]">{lead.name}</p>
+                    <p className="text-[12px] text-[#52525B]">{lead.contact}</p>
                   </td>
                   <td className="px-5 py-3.5 text-[#374151]">
                     {CHANNEL_LABELS[lead.channel] ?? lead.channel}
@@ -658,14 +658,14 @@ export default function LeadsPage() {
                   </td>
                   <td className="px-5 py-3.5 text-[#374151]">{lead.stage}</td>
                   <td className="px-5 py-3.5 text-[#374151]">{lead.lastIntent ?? "—"}</td>
-                  <td className="px-5 py-3.5 text-[12px] text-[#525A62]">
+                  <td className="px-5 py-3.5 text-[12px] text-[#52525B]">
                     {formatDate(lead.updatedAt)}
                   </td>
                   <td className="px-5 py-3.5 text-right">
                     <button
                       type="button"
                       onClick={() => setActiveLeadId(lead.id)}
-                      className="rounded-full bg-[#DDE3E8] px-3 py-1.5 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#D2DAE0]"
+                      className="rounded-full bg-[#F4F4F5] px-3 py-1.5 text-[12px] font-semibold text-[#09090B] transition-colors hover:bg-[#E2E8F0]"
                     >
                       Detail
                     </button>
@@ -697,7 +697,7 @@ export default function LeadsPage() {
             <Button
               type="submit"
               form="lead-add-form"
-              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+              className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
               disabled={addSaving}
             >
               {addSaving ? "Menyimpan…" : "Simpan lead"}
@@ -768,7 +768,7 @@ export default function LeadsPage() {
             <Button
               type="submit"
               form="lead-import-form"
-              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+              className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
               disabled={importBusy}
             >
               <Upload size={15} aria-hidden="true" />
@@ -780,7 +780,7 @@ export default function LeadsPage() {
         <form id="lead-import-form" onSubmit={handleImport} className="space-y-4">
           {importError ? <Alert>{importError}</Alert> : null}
           {importResult ? (
-            <div className="rounded-[16px] bg-[#DDF2B5] p-4 text-[#2D4711]">
+            <div className="rounded-[16px] bg-[#D1FAE5] p-4 text-[#065F46]">
               <p className="flex items-center gap-2 text-[14px] font-semibold">
                 <Check size={16} aria-hidden="true" />
                 Impor selesai
@@ -803,14 +803,14 @@ export default function LeadsPage() {
 
           <div className="rounded-[16px] bg-[#F4F6F8] p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex items-center gap-2 text-[12.5px] font-medium text-[#1F242A]">
+              <p className="flex items-center gap-2 text-[12.5px] font-medium text-[#09090B]">
                 <FileSpreadsheet size={15} aria-hidden="true" />
                 Unggah berkas CSV (maks 512 KB, 500 baris)
               </p>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] hover:bg-[#F1F4F6]"
+                className="rounded-full bg-white px-3 py-1.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] hover:bg-[#F1F4F6]"
               >
                 Pilih berkas
               </button>
@@ -829,7 +829,7 @@ export default function LeadsPage() {
             <button
               type="button"
               onClick={() => setCsv("name,contact,channel\n")}
-              className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#525A62] underline underline-offset-4 hover:text-[#1F242A]"
+              className="mt-2 inline-flex items-center gap-1.5 text-[12px] font-medium text-[#52525B] underline underline-offset-4 hover:text-[#09090B]"
             >
               <Download size={12} aria-hidden="true" />
               Isi template header
@@ -1104,7 +1104,7 @@ function LeadDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#1F242A]/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-[#09090B]/45 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !busy) onClose();
       }}
@@ -1113,11 +1113,11 @@ function LeadDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Detail lead dan audit trail"
-        className="flex h-full w-full max-w-[660px] flex-col bg-[#DDE3E8] shadow-[-24px_0_60px_rgba(15,20,25,0.25)] sm:rounded-l-[28px]"
+        className="flex h-full w-full max-w-[660px] flex-col bg-[#F4F4F5] shadow-[-24px_0_60px_rgba(9,9,11,0.25)] sm:rounded-l-[28px]"
       >
-        <header className="flex items-start justify-between gap-4 bg-[#2E343B] px-5 py-5 text-white sm:rounded-tl-[28px] sm:px-6">
+        <header className="flex items-start justify-between gap-4 bg-[#09090B] px-5 py-5 text-white sm:rounded-tl-[28px] sm:px-6">
           <div className="flex min-w-0 items-center gap-3.5">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F8F000] text-[14px] font-bold text-[#1F242A]">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[14px] font-bold text-white">
               {initials(lead?.name ?? "…")}
             </span>
             <div className="min-w-0">
@@ -1137,7 +1137,7 @@ function LeadDrawer({
             onClick={onClose}
             disabled={Boolean(busy)}
             aria-label="Tutup detail lead"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#363D45] text-white transition-colors hover:bg-[#3E464F] disabled:opacity-50"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#18181B] text-white transition-colors hover:bg-[#27272A] disabled:opacity-50"
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -1147,7 +1147,7 @@ function LeadDrawer({
           {notice ? (
             <Alert
               tone="success"
-              className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]"
+              className="rounded-[16px] border-transparent bg-[#D1FAE5] text-[#065F46]"
             >
               {notice}
             </Alert>
@@ -1162,7 +1162,7 @@ function LeadDrawer({
             <>
               <section className="rounded-[22px] bg-white p-4 sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-[14px] font-semibold text-[#1F242A]">Status &amp; profil</h3>
+                  <h3 className="text-[14px] font-semibold text-[#09090B]">Status &amp; profil</h3>
                   <span
                     className={cn(
                       "inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold",
@@ -1242,13 +1242,13 @@ function LeadDrawer({
                     </Field>
                   </div>
                   {!canManageTerminal ? (
-                    <p className="rounded-[14px] bg-[#F4F6F8] px-3 py-2 text-[12px] leading-relaxed text-[#525A62]">
+                    <p className="rounded-[14px] bg-[#F4F6F8] px-3 py-2 text-[12px] leading-relaxed text-[#52525B]">
                       Peran {role} hanya dapat memindahkan pipeline antar-tahap aktif.
                       Status Menang/Kalah dikunci untuk Owner atau Admin (atau lewat webhook
                       pembayaran).
                     </p>
                   ) : null}
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E9ED] pt-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F1F5F9] pt-3.5">
                     <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#374151]">
                       <input
                         type="checkbox"
@@ -1257,7 +1257,7 @@ function LeadDrawer({
                         onChange={(e) =>
                           setForm({ ...form, needsReply: e.target.checked })
                         }
-                        className="h-4 w-4 accent-[#1F242A]"
+                        className="h-4 w-4 accent-[#09090B]"
                       />
                       Prospek perlu dibalas
                     </label>
@@ -1278,7 +1278,7 @@ function LeadDrawer({
                         <button
                           type="submit"
                           disabled={Boolean(busy)}
-                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F000] px-4 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:opacity-50"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
                         >
                           {busy === "save" ? "Menyimpan…" : "Simpan perubahan"}
                         </button>
@@ -1288,13 +1288,13 @@ function LeadDrawer({
                 </form>
               </section>
 
-              <section className="rounded-[22px] bg-[#2E343B] p-4 text-white sm:p-5">
+              <section className="rounded-[22px] bg-[#09090B] p-4 text-white sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="flex items-center gap-2 text-[14px] font-semibold">
                     <MessageSquare size={15} aria-hidden="true" />
                     Percakapan
                   </h3>
-                  <span className="tabular-nums rounded-full bg-[#363D45] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
+                  <span className="tabular-nums rounded-full bg-[#18181B] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
                     {lead.messages.length} pesan
                   </span>
                 </div>
@@ -1310,8 +1310,8 @@ function LeadDrawer({
                         className={cn(
                           "rounded-[16px] p-3.5",
                           message.direction === "inbound"
-                            ? "bg-[#363D45]"
-                            : "bg-[#F8F000] text-[#1F242A]"
+                            ? "bg-[#18181B]"
+                            : "bg-[#2563EB] text-white"
                         )}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -1319,7 +1319,7 @@ function LeadDrawer({
                             {message.direction === "inbound" ? "Prospek" : "Kita"}
                             {message.intent ? ` · ${message.intent}` : ""}
                           </span>
-                          <span className={message.direction === "inbound" ? "text-[#CBD5E1]" : "text-[#4B5563]"}>
+                          <span className={message.direction === "inbound" ? "text-[#CBD5E1]" : "text-[#3F3F46]"}>
                             {formatDate(message.createdAt)}
                           </span>
                         </div>
@@ -1332,7 +1332,7 @@ function LeadDrawer({
                 )}
 
                 {canEdit ? (
-                  <form onSubmit={simulateInbound} className="mt-4 rounded-[16px] bg-[#363D45] p-3.5">
+                  <form onSubmit={simulateInbound} className="mt-4 rounded-[16px] bg-[#18181B] p-3.5">
                     <p className="text-[12px] font-semibold tracking-[0.08em] text-[#CBD5E1] uppercase">
                       Simulasi pesan masuk
                     </p>
@@ -1341,7 +1341,7 @@ function LeadDrawer({
                       baru di Outbox.
                     </p>
                     {products.length === 0 ? (
-                      <p className="mt-2 rounded-[12px] bg-[#2E343B] px-3 py-2 text-[12px] text-[#CBD5E1]">
+                      <p className="mt-2 rounded-[12px] bg-[#09090B] px-3 py-2 text-[12px] text-[#CBD5E1]">
                         Tambahkan produk aktif terlebih dahulu agar pesan bisa diproses.
                       </p>
                     ) : (
@@ -1352,14 +1352,14 @@ function LeadDrawer({
                           rows={3}
                           maxLength={8000}
                           placeholder="Contoh: Bisa diskon 10%? Kalau cocok saya ambil."
-                          className="mt-3 w-full rounded-[14px] border border-white/10 bg-[#2E343B] px-3 py-2.5 text-[13px] text-white placeholder:text-[#9CA3AF] focus:border-[#F8F000] focus:outline-none"
+                          className="mt-3 w-full rounded-[14px] border border-white/10 bg-[#09090B] px-3 py-2.5 text-[13px] text-white placeholder:text-[#9CA3AF] focus:border-[#2563EB] focus:outline-none"
                         />
                         <div className="mt-2.5 grid gap-2.5 sm:grid-cols-[1fr_auto]">
                           <select
                             value={simProductId}
                             onChange={(e) => setSimProductId(e.target.value)}
                             aria-label="Produk untuk simulasi"
-                            className="h-9 rounded-full border border-white/10 bg-[#2E343B] px-3 text-[12.5px] text-white focus:border-[#F8F000] focus:outline-none"
+                            className="h-9 rounded-full border border-white/10 bg-[#09090B] px-3 text-[12.5px] text-white focus:border-[#2563EB] focus:outline-none"
                           >
                             {products.map((product) => (
                               <option key={product.id} value={product.id}>
@@ -1375,7 +1375,7 @@ function LeadDrawer({
                               max={100}
                               value={simDiscount}
                               onChange={(e) => setSimDiscount(Number(e.target.value))}
-                              className="tabular-nums h-9 w-[70px] rounded-full border border-white/10 bg-[#2E343B] px-3 text-[12.5px] text-white focus:border-[#F8F000] focus:outline-none"
+                              className="tabular-nums h-9 w-[70px] rounded-full border border-white/10 bg-[#09090B] px-3 text-[12.5px] text-white focus:border-[#2563EB] focus:outline-none"
                             />
                             %
                           </label>
@@ -1383,13 +1383,13 @@ function LeadDrawer({
                         <button
                           type="submit"
                           disabled={Boolean(busy) || !simMessage.trim()}
-                          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F000] px-4 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:opacity-50"
+                          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
                         >
                           <Send size={13} aria-hidden="true" />
                           {busy === "simulate" ? "Memproses…" : "Kirim pesan simulasi"}
                         </button>
                         {simResult ? (
-                          <p className="mt-2 rounded-[12px] bg-[#DDF2B5] px-3 py-2 text-[12px] text-[#2D4711]">
+                          <p className="mt-2 rounded-[12px] bg-[#D1FAE5] px-3 py-2 text-[12px] text-[#065F46]">
                             {simResult}
                           </p>
                         ) : null}
@@ -1401,7 +1401,7 @@ function LeadDrawer({
 
               <section className="rounded-[22px] bg-white p-4 sm:p-5">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-[14px] font-semibold text-[#1F242A]">Draf &amp; penawaran</h3>
+                  <h3 className="text-[14px] font-semibold text-[#09090B]">Draf &amp; penawaran</h3>
                   <span className="tabular-nums text-[11px] text-[#6B7280]">
                     {lead.drafts.length} draf · {lead.offers.length} penawaran
                   </span>
@@ -1411,7 +1411,7 @@ function LeadDrawer({
                     {lead.drafts.map((draft) => (
                       <li key={draft.id} className="rounded-[14px] bg-[#F4F6F8] p-3">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                          <span className="rounded-full bg-[#E5E9ED] px-2 py-0.5 font-semibold text-[#4B5563]">
+                          <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 font-semibold text-[#3F3F46]">
                             {draftStatusLabel(draft.status)}
                           </span>
                           <span className="text-[#6B7280]">{formatDate(draft.createdAt)}</span>
@@ -1420,7 +1420,7 @@ function LeadDrawer({
                           {draft.body}
                         </p>
                         {draft.aiBody !== null && draft.aiBody !== draft.body ? (
-                          <p className="mt-1 text-[11px] font-semibold text-[#1F242A]">
+                          <p className="mt-1 text-[11px] font-semibold text-[#09090B]">
                             Diedit manual
                           </p>
                         ) : null}
@@ -1428,7 +1428,7 @@ function LeadDrawer({
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-2 text-[12.5px] text-[#525A62]">Belum ada draf AI.</p>
+                  <p className="mt-2 text-[12.5px] text-[#52525B]">Belum ada draf AI.</p>
                 )}
 
                 {lead.offers.length > 0 ? (
@@ -1436,13 +1436,13 @@ function LeadDrawer({
                     {lead.offers.map((offer) => (
                       <li
                         key={offer.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#DDE3E8] px-3 py-2.5"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-[#F4F4F5] px-3 py-2.5"
                       >
                         <div className="min-w-0">
-                          <p className="truncate text-[12.5px] font-semibold text-[#1F242A]">
+                          <p className="truncate text-[12.5px] font-semibold text-[#09090B]">
                             {offer.product.name}
                           </p>
-                          <p className="tabular-nums mt-0.5 text-[11px] text-[#525A62]">
+                          <p className="tabular-nums mt-0.5 text-[11px] text-[#52525B]">
                             {formatCurrency(offer.offeredPrice, offer.product.currency)} · diskon{" "}
                             {offer.discountPct}%
                           </p>
@@ -1453,7 +1453,7 @@ function LeadDrawer({
                               href={offer.paymentUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-[11.5px] font-semibold text-[#1F242A] underline underline-offset-4"
+                              className="text-[11.5px] font-semibold text-[#09090B] underline underline-offset-4"
                             >
                               Link bayar
                             </a>
@@ -1462,10 +1462,10 @@ function LeadDrawer({
                             className={cn(
                               "inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold",
                               offer.status === "paid"
-                                ? "bg-[#DDF2B5] text-[#2D4711]"
+                                ? "bg-[#D1FAE5] text-[#065F46]"
                                 : offer.status === "approved"
-                                  ? "bg-[#F8F000] text-[#1F242A]"
-                                  : "bg-white text-[#4B5563]"
+                                  ? "bg-[#2563EB] text-white"
+                                  : "bg-white text-[#3F3F46]"
                             )}
                           >
                             {offer.status}
@@ -1478,7 +1478,7 @@ function LeadDrawer({
               </section>
 
               <section className="rounded-[22px] bg-white p-4 sm:p-5">
-                <h3 className="flex items-center gap-2 text-[14px] font-semibold text-[#1F242A]">
+                <h3 className="flex items-center gap-2 text-[14px] font-semibold text-[#09090B]">
                   <StickyNote size={15} aria-hidden="true" />
                   Catatan internal
                   <span className="tabular-nums text-[11px] font-normal text-[#6B7280]">
@@ -1499,14 +1499,14 @@ function LeadDrawer({
                     <button
                       type="submit"
                       disabled={Boolean(busy) || !noteBody.trim()}
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#1F242A] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#363D45] disabled:opacity-50"
+                      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#09090B] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#18181B] disabled:opacity-50"
                     >
                       {busy === "note" ? "Menyimpan…" : "Tambah catatan"}
                     </button>
                   </form>
                 ) : null}
                 {lead.notes.length === 0 ? (
-                  <p className="mt-3 text-[12.5px] text-[#525A62]">Belum ada catatan internal.</p>
+                  <p className="mt-3 text-[12.5px] text-[#52525B]">Belum ada catatan internal.</p>
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {lead.notes.map((note) => (

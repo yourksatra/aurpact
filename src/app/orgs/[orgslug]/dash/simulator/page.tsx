@@ -106,7 +106,7 @@ function Gauge({
 }) {
   const arc = 251.33;
   const clamped = Math.min(100, Math.max(0, pct));
-  const color = tone === "red" ? "#B91C1C" : "#F8F000";
+  const color = tone === "red" ? "#B91C1C" : "#2563EB";
   return (
     <div className="flex flex-col items-center">
       <svg
@@ -118,7 +118,7 @@ function Gauge({
         <path
           d="M 20 100 A 80 80 0 0 1 180 100"
           fill="none"
-          stroke="#2E343B"
+          stroke="#09090B"
           strokeWidth="14"
           strokeLinecap="round"
           opacity="0.18"
@@ -137,7 +137,7 @@ function Gauge({
           y="84"
           textAnchor="middle"
           className="tabular-nums"
-          fill="#1F242A"
+          fill="#09090B"
           fontSize="30"
           fontWeight="700"
           letterSpacing="-1"
@@ -145,7 +145,7 @@ function Gauge({
           {value}
         </text>
       </svg>
-      <p className="-mt-1 text-center text-[12px] font-semibold text-[#525A62]">{label}</p>
+      <p className="-mt-1 text-center text-[12px] font-semibold text-[#52525B]">{label}</p>
     </div>
   );
 }
@@ -256,13 +256,13 @@ export default function SimulatorPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Dealing Brain Console
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Simulator dealing
           </h1>
-          <p className="mt-1.5 max-w-[66ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[66ch] text-[14px] leading-relaxed text-[#52525B]">
             Uji pesan prospek terhadap produk nyata di PostgreSQL. Klasifikasi intent
             deterministik berjalan lebih dulu, lalu Fact &amp; Price Auditor memeriksa
             klaim dan harga sebelum draf lolos.
@@ -273,7 +273,7 @@ export default function SimulatorPage() {
       {!canRun ? (
         <Alert
           tone="info"
-          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+          className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
           Peran Viewer tidak dapat menjalankan simulasi. Masuk sebagai Operator, Admin,
           atau Owner untuk menguji dealing.
@@ -308,7 +308,7 @@ export default function SimulatorPage() {
           action={
             <Link
               href={`${base}/products`}
-              className="inline-flex h-10 items-center rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200]"
+              className="inline-flex h-10 items-center rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
             >
               Kelola produk
             </Link>
@@ -316,16 +316,16 @@ export default function SimulatorPage() {
         />
       ) : !loadError ? (
         <div className="grid gap-4 lg:grid-cols-12">
-          <section className="rounded-[22px] bg-[#2E343B] p-5 text-white sm:p-6 lg:col-span-6">
+          <section className="rounded-[22px] bg-[#09090B] p-5 text-white sm:p-6 lg:col-span-6">
             <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold tracking-[-0.01em]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#363D45] text-[#F8F000]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#18181B] text-[#60A5FA]">
                   <Sparkles size={15} aria-hidden="true" />
                 </span>
                 Pesan prospek
               </h2>
               {selectedProduct ? (
-                <span className="hidden rounded-full bg-[#363D45] px-3 py-1 text-[11px] font-medium text-[#CBD5E1] sm:inline-flex">
+                <span className="hidden rounded-full bg-[#18181B] px-3 py-1 text-[11px] font-medium text-[#CBD5E1] sm:inline-flex">
                   {selectedProduct.sku}
                 </span>
               ) : null}
@@ -354,7 +354,7 @@ export default function SimulatorPage() {
                     value={productId}
                     onChange={(e) => setProductId(e.target.value)}
                     disabled={!canRun}
-                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#363D45] px-4 text-[13.5px] text-white focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#18181B] px-4 text-[13.5px] text-white focus:border-[#2563EB] focus:outline-none disabled:opacity-50"
                   >
                     {products.map((product) => (
                       <option key={product.id} value={product.id}>
@@ -377,13 +377,13 @@ export default function SimulatorPage() {
                     disabled={!canRun}
                     onChange={(e) => setLeadName(e.target.value)}
                     placeholder="Budi"
-                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#363D45] px-4 text-[13.5px] text-white placeholder:text-[#9CA3AF] focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                    className="mt-1.5 h-11 w-full rounded-full border border-white/10 bg-[#18181B] px-4 text-[13.5px] text-white placeholder:text-[#9CA3AF] focus:border-[#2563EB] focus:outline-none disabled:opacity-50"
                   />
                 </div>
               </div>
 
               {selectedProduct ? (
-                <p className="rounded-[14px] bg-[#363D45] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#CBD5E1]">
+                <p className="rounded-[14px] bg-[#18181B] px-3.5 py-2.5 text-[12px] leading-relaxed text-[#CBD5E1]">
                   Harga dasar{" "}
                   <span className="tabular-nums font-semibold text-white">
                     {formatCurrency(selectedProduct.basePrice, selectedProduct.currency)}
@@ -419,7 +419,7 @@ export default function SimulatorPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   disabled={!canRun}
-                  className="mt-1.5 w-full rounded-[18px] border border-white/10 bg-[#363D45] px-4 py-3 text-[14px] leading-relaxed text-white placeholder:text-[#9CA3AF] focus:border-[#F8F000] focus:outline-none disabled:opacity-50"
+                  className="mt-1.5 w-full rounded-[18px] border border-white/10 bg-[#18181B] px-4 py-3 text-[14px] leading-relaxed text-white placeholder:text-[#9CA3AF] focus:border-[#2563EB] focus:outline-none disabled:opacity-50"
                 />
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {PRESETS.map((preset) => (
@@ -431,7 +431,7 @@ export default function SimulatorPage() {
                         setMessage(preset.message);
                         setDiscount(preset.discount);
                       }}
-                      className="inline-flex h-9 items-center justify-center rounded-full bg-[#363D45] px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#3E464F] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex h-9 items-center justify-center rounded-full bg-[#18181B] px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-[#27272A] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {preset.label}
                     </button>
@@ -447,7 +447,7 @@ export default function SimulatorPage() {
                   >
                     Permintaan diskon
                   </label>
-                  <span className="tabular-nums text-[17px] font-semibold text-[#F8F000]">
+                  <span className="tabular-nums text-[17px] font-semibold text-[#60A5FA]">
                     {discount}%
                   </span>
                 </div>
@@ -460,7 +460,7 @@ export default function SimulatorPage() {
                   value={discount}
                   disabled={!canRun}
                   onChange={(e) => setDiscount(Number(e.target.value))}
-                  className="accent-[#F8F000] mt-2 h-2 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                  className="accent-[#2563EB] mt-2 h-2 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <div className="tabular-nums mt-1 flex justify-between text-[11px] text-[#9CA3AF]">
                   <span>0%</span>
@@ -469,13 +469,13 @@ export default function SimulatorPage() {
                 </div>
               </div>
 
-              <label className="flex items-start gap-2.5 rounded-[16px] bg-[#363D45] p-3.5 text-[13px] leading-relaxed text-white">
+              <label className="flex items-start gap-2.5 rounded-[16px] bg-[#18181B] p-3.5 text-[13px] leading-relaxed text-white">
                 <input
                   type="checkbox"
                   checked={persist}
                   disabled={!canRun}
                   onChange={(e) => setPersist(e.target.checked)}
-                  className="accent-[#F8F000] mt-0.5 h-4 w-4 shrink-0 rounded border-white/20"
+                  className="accent-[#2563EB] mt-0.5 h-4 w-4 shrink-0 rounded border-white/20"
                 />
                 <span>
                   Simpan ke database
@@ -489,7 +489,7 @@ export default function SimulatorPage() {
               <button
                 type="submit"
                 disabled={running || !canRun}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#F8F000] text-[14px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] text-[14px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Play size={15} aria-hidden="true" />
                 {running ? "Menjalankan simulasi…" : "Jalankan simulasi"}
@@ -497,13 +497,13 @@ export default function SimulatorPage() {
             </form>
           </section>
 
-          <section className="rounded-[22px] bg-[#DDE3E8] p-5 sm:p-6 lg:col-span-6">
+          <section className="rounded-[22px] bg-[#F4F4F5] p-5 sm:p-6 lg:col-span-6">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#09090B]">
                 Hasil simulasi
               </h2>
               {run ? (
-                <span className="truncate rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#525A62]">
+                <span className="truncate rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#52525B]">
                   {run.productName}
                 </span>
               ) : null}
@@ -520,17 +520,17 @@ export default function SimulatorPage() {
             ) : (
               <div className="mt-4 space-y-4">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-[#1F242A] px-2.5 py-1 text-[11px] font-semibold text-white">
+                  <span className="rounded-full bg-[#09090B] px-2.5 py-1 text-[11px] font-semibold text-white">
                     Intent: {INTENT_LABELS[run.result.intent] ?? run.result.intent}
                   </span>
-                  <span className="rounded-full bg-[#E5E9ED] px-2.5 py-1 text-[11px] font-semibold text-[#4B5563]">
+                  <span className="rounded-full bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-semibold text-[#3F3F46]">
                     Tahap: {run.result.stage}
                   </span>
                   <span
                     className={
                       run.result.draft.requiresHitl
-                        ? "rounded-full bg-[#F8F000] px-2.5 py-1 text-[11px] font-semibold text-[#1F242A]"
-                        : "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                        ? "rounded-full bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white"
+                        : "rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[11px] font-semibold text-[#065F46]"
                     }
                   >
                     {run.result.draft.requiresHitl ? "Wajib HITL" : "Tanpa HITL"}
@@ -538,7 +538,7 @@ export default function SimulatorPage() {
                   <span
                     className={
                       run.result.priceCheck.allowed
-                        ? "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                        ? "rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[11px] font-semibold text-[#065F46]"
                         : "rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]"
                     }
                   >
@@ -549,7 +549,7 @@ export default function SimulatorPage() {
                   <span
                     className={
                       run.result.audit.passed
-                        ? "rounded-full bg-[#DDF2B5] px-2.5 py-1 text-[11px] font-semibold text-[#2D4711]"
+                        ? "rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[11px] font-semibold text-[#065F46]"
                         : "rounded-full bg-[#FEE2E2] px-2.5 py-1 text-[11px] font-semibold text-[#991B1B]"
                     }
                   >
@@ -558,10 +558,10 @@ export default function SimulatorPage() {
                 </div>
 
                 <section className="rounded-[18px] bg-white p-4">
-                  <p className="text-[11px] font-semibold tracking-[0.1em] text-[#525A62] uppercase">
+                  <p className="text-[11px] font-semibold tracking-[0.1em] text-[#52525B] uppercase">
                     Draf balasan AI
                   </p>
-                  <p className="mt-2 text-[14px] leading-relaxed whitespace-pre-wrap text-[#1F242A]">
+                  <p className="mt-2 text-[14px] leading-relaxed whitespace-pre-wrap text-[#09090B]">
                     {run.result.draft.body}
                   </p>
                 </section>
@@ -592,9 +592,9 @@ export default function SimulatorPage() {
                     />
                   </div>
                   <div className="rounded-[18px] bg-white p-4">
-                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1F242A]">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#09090B]">
                       {run.result.priceCheck.allowed ? (
-                        <ShieldCheck size={15} aria-hidden="true" className="text-[#2D4711]" />
+                        <ShieldCheck size={15} aria-hidden="true" className="text-[#065F46]" />
                       ) : (
                         <ShieldAlert size={15} aria-hidden="true" className="text-[#991B1B]" />
                       )}
@@ -602,14 +602,14 @@ export default function SimulatorPage() {
                     </p>
                     <dl className="mt-3 space-y-2 text-[12.5px]">
                       <div className="flex items-center justify-between gap-2">
-                        <dt className="text-[#525A62]">Harga ditawarkan</dt>
-                        <dd className="tabular-nums font-semibold text-[#1F242A]">
+                        <dt className="text-[#52525B]">Harga ditawarkan</dt>
+                        <dd className="tabular-nums font-semibold text-[#09090B]">
                           {formatCurrency(run.result.priceCheck.offeredPrice, run.currency)}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <dt className="text-[#525A62]">Batas diskon produk</dt>
-                        <dd className="tabular-nums font-semibold text-[#1F242A]">
+                        <dt className="text-[#52525B]">Batas diskon produk</dt>
+                        <dd className="tabular-nums font-semibold text-[#09090B]">
                           {run.maxDiscountPct}%
                         </dd>
                       </div>
@@ -623,11 +623,11 @@ export default function SimulatorPage() {
                 </section>
 
                 <section className="rounded-[18px] bg-white p-4">
-                  <p className="text-[12px] font-semibold text-[#1F242A]">
+                  <p className="text-[12px] font-semibold text-[#09090B]">
                     Fact &amp; Price Auditor
                   </p>
                   {run.result.audit.passed ? (
-                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#2D4711]">
+                    <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#065F46]">
                       Semua klaim sesuai deskripsi dan fakta terverifikasi produk.
                     </p>
                   ) : (
@@ -646,8 +646,8 @@ export default function SimulatorPage() {
                 </section>
 
                 {run.result.leadId || run.result.draftId || run.result.offerId ? (
-                  <section className="rounded-[18px] bg-[#2E343B] p-4 text-white">
-                    <p className="text-[12px] font-semibold text-[#F8F000]">
+                  <section className="rounded-[18px] bg-[#09090B] p-4 text-white">
+                    <p className="text-[12px] font-semibold text-[#60A5FA]">
                       Tersimpan ke database
                     </p>
                     <dl className="mt-2 space-y-1 font-mono text-[11.5px] break-all text-[#CBD5E1]">
@@ -658,21 +658,21 @@ export default function SimulatorPage() {
                     <div className="mt-3 flex flex-wrap gap-2">
                       <Link
                         href={`${base}/outbox`}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#27272A]"
                       >
                         Buka Outbox
                         <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                       <Link
                         href={`${base}/leads`}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#27272A]"
                       >
                         Lihat lead
                         <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                       <Link
                         href={`${base}/offers`}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#363D45] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#3E464F]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#18181B] px-3 py-1.5 text-[11.5px] font-semibold text-white hover:bg-[#27272A]"
                       >
                         Lihat penawaran
                         <ArrowUpRight size={12} aria-hidden="true" />

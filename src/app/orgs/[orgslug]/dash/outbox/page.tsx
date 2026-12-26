@@ -57,18 +57,18 @@ interface DraftRow {
 const STATUS_META: Record<DraftStatus, { label: string; className: string; dot: string }> = {
   draft: {
     label: "Menunggu tinjauan",
-    className: "bg-[#E5E9ED] text-[#4B5563]",
+    className: "bg-[#F1F5F9] text-[#3F3F46]",
     dot: "bg-[#6B7280]",
   },
   approved: {
     label: "Disetujui",
-    className: "bg-[#F8F000] text-[#1F242A]",
-    dot: "bg-[#1F242A]",
+    className: "bg-[#2563EB] text-white",
+    dot: "bg-[#09090B]",
   },
   sent: {
     label: "Terkirim",
-    className: "bg-[#DDF2B5] text-[#2D4711]",
-    dot: "bg-[#65A30D]",
+    className: "bg-[#D1FAE5] text-[#065F46]",
+    dot: "bg-[#10B981]",
   },
   rejected: {
     label: "Ditolak",
@@ -364,21 +364,21 @@ export default function OutboxPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
-            Human-in-the-loop
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
+            AI Integrated
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Approval Outbox
           </h1>
-          <p className="mt-1.5 max-w-[62ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[62ch] text-[14px] leading-relaxed text-[#52525B]">
             Tinjau setiap balasan AI sebelum dikirim. Edit manual tercatat untuk mengukur
             kualitas draf dan menjaga harga tetap dalam guardrail.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <div className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-[#525A62] shadow-[0_1px_0_rgba(15,20,25,0.06)]">
+          <div className="rounded-full bg-white px-4 py-2 text-[12px] font-medium text-[#52525B] shadow-[0_1px_0_rgba(9,9,11,0.06)]">
             Edit rate{" "}
-            <span className="tabular-nums font-semibold text-[#1F242A]">{editRate.editRate}%</span>
+            <span className="tabular-nums font-semibold text-[#09090B]">{editRate.editRate}%</span>
             <span className="ml-1.5 text-[11px] text-[#6B7280]">
               ({editRate.editedCount} dari {drafts.filter((d) => d.aiBody !== null).length})
             </span>
@@ -386,7 +386,7 @@ export default function OutboxPage() {
         </div>
       </header>
 
-      <div className="rounded-[22px] bg-[#DDE3E8] p-2.5">
+      <div className="rounded-[22px] bg-[#F4F4F5] p-2.5">
         <PillToolbar left={(
           <PillTabs
             tabs={TABS.map(item => ({
@@ -415,11 +415,11 @@ export default function OutboxPage() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari nama, kontak, isi…"
                 aria-label="Cari draf"
-                className="h-10 rounded-full border-transparent bg-white pr-3.5 pl-9 text-[13px] shadow-none focus:border-[#1F242A]"
+                className="h-10 rounded-full border-transparent bg-white pr-3.5 pl-9 text-[13px] shadow-none focus:border-[#09090B]"
               />
             </div>
             {canAct && selectableIds.length > 0 ? (
-              <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A]">
+              <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B]">
                 <input
                   type="checkbox"
                   className="sr-only"
@@ -439,8 +439,8 @@ export default function OutboxPage() {
                   className={cn(
                     "flex h-5 w-5 items-center justify-center rounded-full border transition-colors",
                     allActionableChecked
-                      ? "border-[#1F242A] bg-[#1F242A] text-white"
-                      : "border-[#C8D0D8] bg-white text-transparent"
+                      ? "border-[#09090B] bg-[#09090B] text-white"
+                      : "border-[#E2E8F0] bg-white text-transparent"
                   )}
                 >
                   <Check size={12} aria-hidden="true" />
@@ -453,7 +453,7 @@ export default function OutboxPage() {
       </div>
 
       {notice ? (
-        <Alert tone="success" className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]">
+        <Alert tone="success" className="rounded-[16px] border-transparent bg-[#D1FAE5] text-[#065F46]">
           {notice}
         </Alert>
       ) : null}
@@ -475,9 +475,9 @@ export default function OutboxPage() {
       ) : null}
 
       {canAct && (pendingSelected.length > 0 || actionableSelected.length > 0) ? (
-        <div className="sticky top-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-full bg-[#1F242A] px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(15,20,25,0.22)]">
+        <div className="sticky top-3 z-20 flex flex-wrap items-center justify-between gap-3 rounded-full bg-[#09090B] px-4 py-2.5 text-white shadow-[0_10px_30px_rgba(9,9,11,0.22)]">
           <span className="text-[13px] font-medium">
-            <span className="tabular-nums font-semibold text-[#F8F000]">
+            <span className="tabular-nums font-semibold text-[#60A5FA]">
               {pendingSelected.length || actionableSelected.length}
             </span>{" "}
             draf dipilih
@@ -488,7 +488,7 @@ export default function OutboxPage() {
                 type="button"
                 disabled={bulkBusy}
                 onClick={() => void runBulk("approve")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F000] px-4 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
               >
                 <CheckCheck size={14} aria-hidden="true" />
                 Setujui {pendingSelected.length}
@@ -499,7 +499,7 @@ export default function OutboxPage() {
                 type="button"
                 disabled={bulkBusy}
                 onClick={() => void runBulk("reject")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#363D45] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#3E464F] disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#18181B] px-4 text-[12px] font-semibold text-white transition-colors hover:bg-[#27272A] disabled:opacity-50"
               >
                 <X size={14} aria-hidden="true" />
                 Tolak {actionableSelected.length}
@@ -554,7 +554,7 @@ export default function OutboxPage() {
                   ]}
                   checked={checked}
                   onToggle={canSelect ? () => toggleSelected(draft.id) : undefined}
-                  className={activeId === draft.id ? "ring-2 ring-[#1F242A]" : undefined}
+                  className={activeId === draft.id ? "ring-2 ring-[#09090B]" : undefined}
                   footerDate={formatDate(draft.updatedAt)}
                   actions={(
                     <button type="button" onClick={() => void openDetail(draft.id)}
@@ -564,7 +564,7 @@ export default function OutboxPage() {
                   )}
                 >
                   <p className="mt-3 line-clamp-2 text-sm text-[#374151]">{draft.body}</p>
-                  <p className="mt-2 text-xs text-[#525A62]">
+                  <p className="mt-2 text-xs text-[#52525B]">
                     {draft.auditorPassed ? "Auditor lulus" : "Ada temuan auditor"}
                     {draft.edited ? " · Diedit manual" : ""}
                   </p>
@@ -618,7 +618,7 @@ export default function OutboxPage() {
               <div className="flex flex-wrap items-center gap-2">
                 {canAct && !editing && activeDraft.status === "draft" ? (
                   <Button
-                    className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+                    className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
                     disabled={Boolean(acting)}
                     onClick={() => void runAction("approve")}
                   >
@@ -628,7 +628,7 @@ export default function OutboxPage() {
                 ) : null}
                 {canAct && editing ? (
                   <Button
-                    className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+                    className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
                     disabled={Boolean(acting)}
                     onClick={() => void runAction("edit")}
                   >
@@ -637,7 +637,7 @@ export default function OutboxPage() {
                 ) : null}
                 {canAct && !editing && activeDraft.status === "approved" ? (
                   <Button
-                    className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+                    className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
                     disabled={Boolean(acting)}
                     onClick={() => void runAction("send")}
                   >
@@ -672,7 +672,7 @@ export default function OutboxPage() {
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold",
                   activeDraft.auditorPassed
-                    ? "bg-[#DDF2B5] text-[#2D4711]"
+                    ? "bg-[#D1FAE5] text-[#065F46]"
                     : "bg-[#FEE2E2] text-[#991B1B]"
                 )}
               >
@@ -684,12 +684,12 @@ export default function OutboxPage() {
                 Auditor {activeDraft.auditorPassed ? "lulus" : "menemukan temuan"}
               </span>
               {activeDraft.requiresHitl ? (
-                <span className="inline-flex rounded-full bg-[#E5E9ED] px-3 py-1 text-[12px] font-medium text-[#4B5563]">
+                <span className="inline-flex rounded-full bg-[#F1F5F9] px-3 py-1 text-[12px] font-medium text-[#3F3F46]">
                   Wajib tinjauan manusia
                 </span>
               ) : null}
               {activeDraft.edited ? (
-                <span className="inline-flex rounded-full bg-[#F8F000] px-3 py-1 text-[12px] font-semibold text-[#1F242A]">
+                <span className="inline-flex rounded-full bg-[#2563EB] px-3 py-1 text-[12px] font-semibold text-white">
                   Diedit manual
                 </span>
               ) : null}
@@ -699,7 +699,7 @@ export default function OutboxPage() {
               <div>
                 <label
                   htmlFor="outbox-edit-body"
-                  className="text-[12px] font-semibold tracking-[0.08em] text-[#525A62] uppercase"
+                  className="text-[12px] font-semibold tracking-[0.08em] text-[#52525B] uppercase"
                 >
                   Sunting isi balasan
                 </label>
@@ -709,17 +709,17 @@ export default function OutboxPage() {
                   maxLength={8000}
                   value={editBody}
                   onChange={(e) => setEditBody(e.target.value)}
-                  className="mt-2 rounded-[16px] border-[#C8D0D8] bg-white text-[14px] focus:border-[#1F242A]"
+                  className="mt-2 rounded-[16px] border-[#E2E8F0] bg-white text-[14px] focus:border-[#09090B]"
                 />
-                <p className="mt-1.5 text-[12px] text-[#525A62]">
+                <p className="mt-1.5 text-[12px] text-[#52525B]">
                   Menyimpan perubahan mengembalikan status draf ke menunggu persetujuan.
                 </p>
                 {activeDraft.aiBody !== null ? (
                   <div className="mt-4 rounded-[16px] bg-[#F4F6F8] p-3.5">
-                    <p className="text-[11px] font-semibold tracking-[0.08em] text-[#525A62] uppercase">
+                    <p className="text-[11px] font-semibold tracking-[0.08em] text-[#52525B] uppercase">
                       Draf asli AI
                     </p>
-                    <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-wrap text-[#4B5563]">
+                    <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-wrap text-[#3F3F46]">
                       {activeDraft.aiBody}
                     </p>
                   </div>
@@ -729,7 +729,7 @@ export default function OutboxPage() {
               <>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <section className="rounded-[16px] bg-[#F4F6F8] p-4">
-                    <h3 className="text-[11px] font-semibold tracking-[0.1em] text-[#525A62] uppercase">
+                    <h3 className="text-[11px] font-semibold tracking-[0.1em] text-[#52525B] uppercase">
                       Draf asli AI (aiBody)
                     </h3>
                     <p className="mt-2 text-[13.5px] leading-relaxed whitespace-pre-wrap text-[#374151]">
@@ -740,14 +740,14 @@ export default function OutboxPage() {
                     className={cn(
                       "rounded-[16px] p-4",
                       activeDraft.edited
-                        ? "bg-[#F8F000]/20 ring-1 ring-[#1F242A]/10"
-                        : "bg-white ring-1 ring-[#DDE3E8]"
+                        ? "bg-[#DBEAFE] ring-1 ring-[#09090B]/10"
+                        : "bg-white ring-1 ring-[#F4F4F5]"
                     )}
                   >
-                    <h3 className="text-[11px] font-semibold tracking-[0.1em] text-[#525A62] uppercase">
+                    <h3 className="text-[11px] font-semibold tracking-[0.1em] text-[#52525B] uppercase">
                       Isi yang akan dikirim (body)
                     </h3>
-                    <p className="mt-2 text-[13.5px] leading-relaxed whitespace-pre-wrap text-[#1F242A]">
+                    <p className="mt-2 text-[13.5px] leading-relaxed whitespace-pre-wrap text-[#09090B]">
                       {activeDraft.body}
                     </p>
                   </section>
@@ -768,37 +768,37 @@ export default function OutboxPage() {
                     </ul>
                   </section>
                 ) : (
-                  <p className="text-[12.5px] text-[#525A62]">
+                  <p className="text-[12.5px] text-[#52525B]">
                     Fact &amp; Price Auditor tidak mencatat temuan pada draf ini.
                   </p>
                 )}
               </>
             )}
 
-            <dl className="grid grid-cols-2 gap-3 border-t border-[#E5E9ED] pt-4 text-[13px] sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-3 border-t border-[#F1F5F9] pt-4 text-[13px] sm:grid-cols-4">
               <div>
                 <dt className="flex items-center gap-1.5 text-[11px] text-[#6B7280]">
                   <CalendarDays size={12} aria-hidden="true" /> Dibuat
                 </dt>
-                <dd className="mt-0.5 font-medium text-[#1F242A]">
+                <dd className="mt-0.5 font-medium text-[#09090B]">
                   {formatDate(activeDraft.createdAt)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] text-[#6B7280]">Disetujui</dt>
-                <dd className="mt-0.5 font-medium text-[#1F242A]">
+                <dd className="mt-0.5 font-medium text-[#09090B]">
                   {formatDate(activeDraft.approvedAt)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] text-[#6B7280]">Terkirim</dt>
-                <dd className="mt-0.5 font-medium text-[#1F242A]">
+                <dd className="mt-0.5 font-medium text-[#09090B]">
                   {formatDate(activeDraft.sentAt)}
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] text-[#6B7280]">Penawaran terkait</dt>
-                <dd className="mt-0.5 font-medium text-[#1F242A]">
+                <dd className="mt-0.5 font-medium text-[#09090B]">
                   {activeDraft.offer
                     ? `${activeDraft.offer.product.name} · ${formatCurrency(
                         activeDraft.offer.offeredPrice,

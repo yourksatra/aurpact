@@ -55,9 +55,9 @@ interface OfferRow {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  paid: "bg-[#DDF2B5] text-[#2D4711]",
-  approved: "bg-[#F8F000] text-[#1F242A]",
-  pending: "bg-[#E5E9ED] text-[#4B5563]",
+  paid: "bg-[#D1FAE5] text-[#065F46]",
+  approved: "bg-[#2563EB] text-white",
+  pending: "bg-[#F1F5F9] text-[#3F3F46]",
   expired: "bg-[#FEE2E2] text-[#991B1B]",
 };
 
@@ -258,13 +258,13 @@ export default function OffersPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Guardrail &amp; pembayaran
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Penawaran
           </h1>
-          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#52525B]">
             Setiap DealOffer tervalidasi terhadap harga dasar, harga lantai, dan batas
             diskon produk. Setujui penawaran, salin link bayar, lalu uji pelunasan lewat
             simulasi webhook mock.
@@ -274,7 +274,7 @@ export default function OffersPage() {
           <Button
             onClick={openCreate}
             disabled={products.length === 0}
-            className="rounded-full bg-[#F8F000] text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+            className="rounded-full bg-[#2563EB] text-white shadow-[0_1px_0_rgba(9,9,11,0.06)] hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
           >
             <Plus size={16} aria-hidden="true" />
             Buat penawaran
@@ -285,14 +285,14 @@ export default function OffersPage() {
       {!canEdit ? (
         <Alert
           tone="info"
-          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+          className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
           Peran Viewer hanya dapat melihat daftar penawaran.
         </Alert>
       ) : !canSimulate ? (
         <Alert
           tone="info"
-          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+          className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
           Aksi <strong>Simulasi Bayar</strong> hanya tersedia untuk Owner atau Admin.
           Anda tetap dapat membuat, menyetujui, dan kedaluwarsakan penawaran.
@@ -302,7 +302,7 @@ export default function OffersPage() {
       {notice ? (
         <Alert
           tone="success"
-          className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]"
+          className="rounded-[16px] border-transparent bg-[#D1FAE5] text-[#065F46]"
         >
           {notice}
         </Alert>
@@ -312,7 +312,7 @@ export default function OffersPage() {
       {canEdit && !loading && products.length === 0 && !loadError ? (
         <Alert
           tone="info"
-          className="rounded-[16px] border-transparent bg-[#DDE3E8] text-[#1F242A]"
+          className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
           Belum ada produk aktif.{" "}
           <Link
@@ -344,15 +344,15 @@ export default function OffersPage() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         {(
           [
-            ["Menunggu", counts.pending, "bg-white"],
-            ["Disetujui", counts.approved, "bg-[#F8F000]"],
-            ["Lunas", counts.paid, "bg-[#DDF2B5]"],
-            ["Kedaluwarsa", counts.expired, "bg-[#FEE2E2]"],
+            ["Menunggu", counts.pending, "bg-[#FEF3C7]", "text-[#92400E]", "text-[#78350F]"],
+            ["Disetujui", counts.approved, "bg-[#2563EB]", "text-[#DBEAFE]", "text-white"],
+            ["Lunas", counts.paid, "bg-[#D1FAE5]", "text-[#065F46]", "text-[#064E3B]"],
+            ["Kedaluwarsa", counts.expired, "bg-[#FEE2E2]", "text-[#991B1B]", "text-[#7F1D1D]"],
           ] as const
-        ).map(([label, count, tone]) => (
+        ).map(([label, count, tone, labelTone, countTone]) => (
           <div key={label} className={cn("rounded-[22px] p-4", tone)}>
-            <p className="text-[12px] font-medium text-[#525A62]">{label}</p>
-            <p className="tabular-nums mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.03em] text-[#1F242A]">
+            <p className={cn("text-[12px] font-medium", labelTone)}>{label}</p>
+            <p className={cn("tabular-nums mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.03em]", countTone)}>
               {count}
             </p>
           </div>
@@ -360,9 +360,9 @@ export default function OffersPage() {
       </div>
 
       {paidTotal > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[22px] bg-[#2E343B] px-5 py-4 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[22px] bg-[#09090B] px-5 py-4 text-white">
           <span className="text-[13px] text-[#CBD5E1]">Total nilai penawaran lunas</span>
-          <span className="tabular-nums text-[20px] font-semibold tracking-[-0.02em] text-[#F8F000]">
+          <span className="tabular-nums text-[20px] font-semibold tracking-[-0.02em] text-[#60A5FA]">
             {formatCurrency(paidTotal, "IDR")}
           </span>
         </div>
@@ -381,7 +381,7 @@ export default function OffersPage() {
             canEdit && products.length > 0 ? (
               <Button
                 onClick={openCreate}
-                className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200]"
+                className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
               >
                 <Plus size={16} aria-hidden="true" />
                 Buat penawaran pertama
@@ -404,27 +404,27 @@ export default function OffersPage() {
                 <article
                   className={cn(
                     "rounded-[22px] p-4 sm:p-5",
-                    isMist ? "bg-[#DDE3E8]" : "bg-white shadow-[0_1px_0_rgba(15,20,25,0.05)]"
+                    isMist ? "bg-[#F4F4F5]" : "bg-white shadow-[0_1px_0_rgba(9,9,11,0.05)]"
                   )}
                 >
                   <div className="flex items-start gap-3.5">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1F242A] text-[13px] font-bold text-white">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[13px] font-bold text-white">
                       {initials(offer.lead.name)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                          <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#09090B]">
                             {offer.product.name}
                           </h2>
-                          <p className="mt-0.5 truncate text-[12.5px] text-[#525A62]">
+                          <p className="mt-0.5 truncate text-[12.5px] text-[#52525B]">
                             {offer.lead.name} · dibuat {formatDate(offer.createdAt)}
                           </p>
                         </div>
                         <span
                           className={cn(
                             "inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                            STATUS_STYLES[offer.status] ?? "bg-[#E5E9ED] text-[#4B5563]"
+                            STATUS_STYLES[offer.status] ?? "bg-[#F1F5F9] text-[#3F3F46]"
                           )}
                         >
                           {STATUS_LABELS[offer.status] ?? offer.status}
@@ -436,7 +436,7 @@ export default function OffersPage() {
                           <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
                             Harga penawaran
                           </dt>
-                          <dd className="tabular-nums mt-0.5 text-[15px] font-semibold text-[#1F242A]">
+                          <dd className="tabular-nums mt-0.5 text-[15px] font-semibold text-[#09090B]">
                             {formatCurrency(offer.offeredPrice, offer.product.currency)}
                           </dd>
                         </div>
@@ -444,7 +444,7 @@ export default function OffersPage() {
                           <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
                             Diskon
                           </dt>
-                          <dd className="tabular-nums mt-0.5 text-[13px] font-medium text-[#1F242A]">
+                          <dd className="tabular-nums mt-0.5 text-[13px] font-medium text-[#09090B]">
                             {offer.discountPct}%
                           </dd>
                         </div>
@@ -458,7 +458,7 @@ export default function OffersPage() {
                                 href={offer.paymentUrl}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#1F242A] underline decoration-black/20 underline-offset-4 hover:decoration-[#1F242A]"
+                                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#09090B] underline decoration-black/20 underline-offset-4 hover:decoration-[#09090B]"
                               >
                                 Buka checkout
                                 <ExternalLink size={12} aria-hidden="true" />
@@ -477,7 +477,7 @@ export default function OffersPage() {
                               type="button"
                               disabled={Boolean(acting)}
                               onClick={() => void runOfferAction(offer, "approve")}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#1F242A] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#363D45] disabled:opacity-50"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#09090B] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#18181B] disabled:opacity-50"
                             >
                               <Check size={13} aria-hidden="true" />
                               {busyFor("approve") ? "Menyetujui…" : "Approve"}
@@ -487,7 +487,7 @@ export default function OffersPage() {
                             <button
                               type="button"
                               onClick={() => void copyPaymentLink(offer)}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6]"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6]"
                             >
                               <Copy size={13} aria-hidden="true" />
                               Salin Link
@@ -500,7 +500,7 @@ export default function OffersPage() {
                               onClick={() =>
                                 void runOfferAction(offer, "regenerate_payment_link")
                               }
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
                             >
                               <RefreshCw
                                 size={13}
@@ -517,7 +517,7 @@ export default function OffersPage() {
                               type="button"
                               disabled={Boolean(acting)}
                               onClick={() => void runOfferAction(offer, "simulate_payment")}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F000] px-3.5 text-[12px] font-semibold text-[#1F242A] transition-colors hover:bg-[#EAE200] disabled:opacity-50"
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
                             >
                               <Wallet size={13} aria-hidden="true" />
                               {busyFor("simulate_payment")
@@ -567,7 +567,7 @@ export default function OffersPage() {
             <Button
               type="submit"
               form="offer-form"
-              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+              className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
               disabled={saving || offerInvalid}
             >
               {saving ? "Menyimpan…" : "Buat penawaran"}
@@ -613,11 +613,11 @@ export default function OffersPage() {
             <div className="flex items-center justify-between gap-3">
               <label
                 htmlFor="offer-discount"
-                className="text-[13px] font-medium text-[#1F242A]"
+                className="text-[13px] font-medium text-[#09090B]"
               >
                 Diskon
               </label>
-              <span className="tabular-nums text-[17px] font-semibold text-[#1F242A]">
+              <span className="tabular-nums text-[17px] font-semibold text-[#09090B]">
                 {discount}%
               </span>
             </div>
@@ -629,9 +629,9 @@ export default function OffersPage() {
               step={1}
               value={discount}
               onChange={(e) => setDiscount(Number(e.target.value))}
-              className="accent-[#1F242A] mt-2 h-2 w-full cursor-pointer"
+              className="accent-[#09090B] mt-2 h-2 w-full cursor-pointer"
             />
-            <div className="tabular-nums mt-1 flex justify-between text-[12px] text-[#525A62]">
+            <div className="tabular-nums mt-1 flex justify-between text-[12px] text-[#52525B]">
               <span>0%</span>
               <span>15%</span>
               <span>30%</span>
@@ -641,19 +641,19 @@ export default function OffersPage() {
           {selectedProduct ? (
             <div className="rounded-[16px] bg-[#F4F6F8] p-3.5 text-[13px]">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[#525A62]">Harga setelah diskon</span>
-                <span className="tabular-nums text-[15px] font-semibold text-[#1F242A]">
+                <span className="text-[#52525B]">Harga setelah diskon</span>
+                <span className="tabular-nums text-[15px] font-semibold text-[#09090B]">
                   {formatCurrency(previewPrice, selectedProduct.currency)}
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[#525A62]">Harga lantai</span>
+                <span className="text-[#52525B]">Harga lantai</span>
                 <span className="tabular-nums font-medium text-[#374151]">
                   {formatCurrency(selectedProduct.minPrice, selectedProduct.currency)}
                 </span>
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <span className="text-[#525A62]">Batas diskon produk</span>
+                <span className="text-[#52525B]">Batas diskon produk</span>
                 <span className="tabular-nums font-medium text-[#374151]">
                   {selectedProduct.maxDiscountPct}%
                 </span>
@@ -678,11 +678,11 @@ export default function OffersPage() {
               type="checkbox"
               checked={createPaymentLink}
               onChange={(e) => setCreatePaymentLink(e.target.checked)}
-              className="accent-[#1F242A] mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
+              className="accent-[#09090B] mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
             />
             <span>
               Buat link pembayaran mock
-              <span className="mt-0.5 block text-[12px] text-[#525A62]">
+              <span className="mt-0.5 block text-[12px] text-[#52525B]">
                 Menghasilkan URL checkout lokal lewat MockPaymentAdapter.
               </span>
             </span>

@@ -5,8 +5,8 @@ export function StatusGaugeCard({
   title,
   valuePct,
   subtitle,
-  accentColor = "#F8F000",
-  trackColor = "#2E343B",
+  accentColor = "#2563EB",
+  trackColor = "#09090B",
   footer,
   className,
 }: {
@@ -27,15 +27,15 @@ export function StatusGaugeCard({
     <div
       data-surface="light"
       className={cn(
-        "flex flex-col justify-between rounded-[22px] border border-[#C8D0D8] bg-[#DDE3E8] p-5 text-[#1F242A]",
+        "flex flex-col justify-between rounded-[22px] border border-[#E2E8F0] bg-[#F4F4F5] p-5 text-[#09090B]",
         className
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#09090B]">
           {title}
         </h3>
-        <span className="rounded-full bg-white/80 px-2.5 py-0.5 tabular-nums text-[12px] font-semibold text-[#1F242A]">
+        <span className="rounded-full bg-white/80 px-2.5 py-0.5 tabular-nums text-[12px] font-semibold text-[#09090B]">
           {clamped}%
         </span>
       </div>
@@ -67,11 +67,11 @@ export function StatusGaugeCard({
         </svg>
 
         <div className="-mt-10 text-center">
-          <div className="tabular-nums text-[36px] leading-none font-semibold tracking-[-0.03em] text-[#1F242A]">
+          <div className="tabular-nums text-[36px] leading-none font-semibold tracking-[-0.03em] text-[#09090B]">
             {clamped}%
           </div>
           {subtitle ? (
-            <p className="mt-1.5 text-[12px] font-medium text-[#525A62]">
+            <p className="mt-1.5 text-[12px] font-medium text-[#52525B]">
               {subtitle}
             </p>
           ) : null}
@@ -79,7 +79,7 @@ export function StatusGaugeCard({
       </div>
 
       {footer ? (
-        <div className="mt-4 border-t border-[#C8D0D8] pt-3 text-[12px] text-[#525A62]">
+        <div className="mt-4 border-t border-[#E2E8F0] pt-3 text-[12px] text-[#52525B]">
           {footer}
         </div>
       ) : null}

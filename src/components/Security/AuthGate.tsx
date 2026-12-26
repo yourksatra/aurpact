@@ -33,7 +33,7 @@ export function AuthGate({
 
   if (status === "loading") {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-[#DDE3E8]">
+      <div className="flex min-h-svh items-center justify-center bg-[#F4F4F5]">
         <Spinner label="Memeriksa sesi…" />
       </div>
     );
@@ -41,7 +41,7 @@ export function AuthGate({
 
   if (status === "unauthenticated" || !session) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-[#DDE3E8]">
+      <div className="flex min-h-svh items-center justify-center bg-[#F4F4F5]">
         <Spinner label="Mengalihkan ke halaman masuk…" />
       </div>
     );
@@ -51,15 +51,15 @@ export function AuthGate({
   if (!membership || ROLE_RANK[membership.role] < ROLE_RANK[minRole]) {
     const fallback = session.workspaces[0];
     return (
-      <div className="flex min-h-svh items-center justify-center bg-[#DDE3E8] px-6">
-        <div className="w-full max-w-[460px] rounded-[22px] border border-[#C8D0D8] bg-white p-7 text-center">
+      <div className="flex min-h-svh items-center justify-center bg-[#F4F4F5] px-6">
+        <div className="w-full max-w-[460px] rounded-[22px] border border-[#E2E8F0] bg-white p-7 text-center">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#FEE2E2] text-[#991B1B]">
             <ShieldAlert size={20} aria-hidden="true" />
           </div>
-          <h1 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-[#1F242A]">
+          <h1 className="mt-4 text-[20px] font-semibold tracking-[-0.02em] text-[#09090B]">
             Akses workspace ditolak
           </h1>
-          <p className="mt-2 text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-2 text-[14px] leading-relaxed text-[#52525B]">
             {membership
               ? `Peran ${ROLE_LABELS[membership.role]} belum cukup untuk membuka halaman ini. Diperlukan peran minimal ${ROLE_LABELS[minRole]}.`
               : `Akun ${session.user.email} bukan anggota workspace "${orgslug}".`}
@@ -68,14 +68,14 @@ export function AuthGate({
             {fallback && fallback.slug !== orgslug ? (
               <Link
                 href={`/orgs/${fallback.slug}/dash`}
-                className="inline-flex h-10 items-center rounded-full bg-[#F8F000] px-4 text-[14px] font-semibold text-[#1F242A] hover:bg-[#EAE200]"
+                className="inline-flex h-10 items-center rounded-full bg-[#2563EB] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
               >
                 Buka {fallback.name}
               </Link>
             ) : (
               <Link
                 href="/"
-                className="inline-flex h-10 items-center rounded-full bg-[#F8F000] px-4 text-[14px] font-semibold text-[#1F242A] hover:bg-[#EAE200]"
+                className="inline-flex h-10 items-center rounded-full bg-[#2563EB] px-4 text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
               >
                 Kembali ke beranda
               </Link>

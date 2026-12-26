@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 type CircleVariant = "mist" | "dark" | "yellow" | "white";
 
 const circleVariantClasses: Record<CircleVariant, string> = {
-  mist: "bg-[#DDE3E8] text-[#1F242A] border border-[#C8D0D8] hover:bg-[#D2DAE0]",
-  dark: "bg-[#2E343B] text-white border border-[#2E343B] hover:bg-[#363D45]",
-  yellow: "bg-[#F8F000] text-[#1F242A] border border-[#F8F000] hover:bg-[#EAE200]",
-  white: "bg-white text-[#1F242A] border border-[#C8D0D8] hover:bg-[#DDE3E8]",
+  mist: "bg-[#F4F4F5] text-[#09090B] border border-[#E2E8F0] hover:bg-[#E2E8F0]",
+  dark: "bg-[#09090B] text-white border border-[#09090B] hover:bg-[#18181B]",
+  yellow: "bg-[#2563EB] text-white border border-[#2563EB] hover:bg-[#1D4ED8]",
+  white: "bg-white text-[#09090B] border border-[#E2E8F0] hover:bg-[#F4F4F5]",
 };
 
 export function CircleIconButton({
@@ -55,7 +55,7 @@ export function PillTabs({
     <div
       role="tablist"
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-full border border-[#C8D0D8] bg-[#DDE3E8] p-1",
+        "inline-flex flex-wrap items-center gap-1 rounded-full border border-[#E2E8F0] bg-[#F4F4F5] p-1",
         className
       )}
     >
@@ -71,8 +71,8 @@ export function PillTabs({
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition-colors whitespace-nowrap",
               active
-                ? "bg-white text-[#1F242A] shadow-xs"
-                : "text-[#525A62] hover:text-[#1F242A]"
+                ? "bg-white text-[#09090B] shadow-xs"
+                : "text-[#52525B] hover:text-[#09090B]"
             )}
           >
             <span>{tab.label}</span>
@@ -81,8 +81,8 @@ export function PillTabs({
                 className={cn(
                   "rounded-full px-1.5 py-0.5 tabular-nums text-[11px] leading-none font-semibold",
                   active
-                    ? "bg-[#F8F000] text-[#1F242A]"
-                    : "bg-[#C8D0D8]/70 text-[#1F242A]"
+                    ? "bg-[#2563EB] text-white"
+                    : "bg-[#E2E8F0] text-[#09090B]"
                 )}
               >
                 {tab.count}

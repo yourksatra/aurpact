@@ -13,12 +13,12 @@ export interface PipelineFunnelItem {
 }
 
 const toneClasses: Record<PipelineFunnelTone, string> = {
-  dark: "bg-[#1F242A] text-white border border-[#1F242A] hover:bg-[#2E343B]",
-  yellow: "bg-[#F8F000] text-[#1F242A] border border-[#F8F000] hover:bg-[#EAE200]",
+  dark: "bg-[#09090B] text-white border border-[#09090B] hover:bg-[#18181B]",
+  yellow: "bg-[#2563EB] text-white border border-[#2563EB] hover:bg-[#1D4ED8]",
   hatched:
-    "hatch-pattern bg-[#DDE3E8] text-[#1F242A] border border-[#C8D0D8] hover:bg-[#D2DAE0]",
+    "hatch-pattern bg-[#DBEAFE] text-[#09090B] border border-[#BFDBFE] hover:bg-[#BFDBFE]/60",
   outline:
-    "bg-transparent text-[#1F242A] border border-[#94A3B8] hover:bg-[#DDE3E8]/50",
+    "bg-white text-[#09090B] border border-[#CBD5E1] hover:bg-[#F4F4F5]",
 };
 
 export function PipelineFunnelBar({
@@ -52,7 +52,7 @@ export function PipelineFunnelBar({
                 "flex min-w-[116px] flex-col justify-between rounded-full px-4 py-2.5 text-left transition-all",
                 toneClasses[item.tone],
                 interactive && "cursor-pointer active:scale-[0.99]",
-                isActive && "ring-2 ring-[#1F242A] ring-offset-2 ring-offset-[#DDE3E8]"
+                isActive && "ring-2 ring-[#09090B] ring-offset-2 ring-offset-[#F4F4F5]"
               )}
             >
               <div className="flex items-center justify-between gap-2">

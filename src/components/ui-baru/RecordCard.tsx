@@ -12,9 +12,9 @@ export interface RecordMetaItem {
 }
 
 const statusClasses: Record<RecordStatusTone, { wrap: string; dot?: string }> = {
-  lime: { wrap: "bg-[#DDF2B5] text-[#2D4711]", dot: "bg-[#65A30D]" },
-  neutral: { wrap: "bg-[#E5E9ED] text-[#4B5563]" },
-  yellow: { wrap: "bg-[#F8F000] text-[#1F242A]" },
+  lime: { wrap: "bg-[#D1FAE5] text-[#065F46]", dot: "bg-[#10B981]" },
+  neutral: { wrap: "bg-[#F1F5F9] text-[#3F3F46]" },
+  yellow: { wrap: "bg-[#2563EB] text-white" },
   danger: { wrap: "bg-[#FEE2E2] text-[#991B1B]" },
 };
 
@@ -58,9 +58,9 @@ export function RecordCard({
       className={cn(
         "flex flex-col justify-between rounded-[22px] border p-5 transition-colors",
         isMist
-          ? "border-[#C8D0D8] bg-[#DDE3E8] hover:bg-[#D2DAE0]"
-          : "border-[#C8D0D8] bg-white hover:border-[#94A3B8]",
-        checked && "ring-2 ring-[#1F242A]",
+          ? "border-[#E2E8F0] bg-[#F4F4F5] hover:bg-[#E2E8F0]"
+          : "border-[#E2E8F0] bg-white hover:border-[#CBD5E1]",
+        checked && "ring-2 ring-[#09090B]",
         className
       )}
     >
@@ -70,7 +70,7 @@ export function RecordCard({
             <span
               className={cn(
                 "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold",
-                isMist ? "bg-white text-[#1F242A]" : "bg-[#2E343B] text-white"
+                isMist ? "bg-white text-[#09090B]" : "bg-[#09090B] text-white"
               )}
             >
               {initials}
@@ -80,17 +80,17 @@ export function RecordCard({
                 <button
                   type="button"
                   onClick={onClick}
-                  className="block max-w-full truncate text-left text-[15px] font-semibold text-[#1F242A] hover:underline"
+                  className="block max-w-full truncate text-left text-[15px] font-semibold text-[#09090B] hover:underline"
                 >
                   {title}
                 </button>
               ) : (
-                <h3 className="truncate text-[15px] font-semibold text-[#1F242A]">
+                <h3 className="truncate text-[15px] font-semibold text-[#09090B]">
                   {title}
                 </h3>
               )}
               {subtitle ? (
-                <p className="truncate text-[13px] text-[#525A62]">{subtitle}</p>
+                <p className="truncate text-[13px] text-[#52525B]">{subtitle}</p>
               ) : null}
             </div>
           </div>
@@ -110,13 +110,13 @@ export function RecordCard({
 
         {children}
 
-        <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[#C8D0D8]/70 pt-3.5">
+        <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-[#E2E8F0]/70 pt-3.5">
           {meta.slice(0, 3).map((item) => (
             <div key={item.label} className="min-w-0">
-              <dt className="truncate text-[11px] font-medium text-[#525A62]">
+              <dt className="truncate text-[11px] font-medium text-[#52525B]">
                 {item.label}
               </dt>
-              <dd className="mt-0.5 truncate tabular-nums text-[13px] font-semibold text-[#1F242A]">
+              <dd className="mt-0.5 truncate tabular-nums text-[13px] font-semibold text-[#09090B]">
                 {item.value}
               </dd>
             </div>
@@ -124,8 +124,8 @@ export function RecordCard({
         </dl>
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#C8D0D8]/70 pt-3">
-        <span className="tabular-nums text-[12px] text-[#525A62]">
+      <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E2E8F0]/70 pt-3">
+        <span className="tabular-nums text-[12px] text-[#52525B]">
           {footerDate ?? ""}
         </span>
 
@@ -141,8 +141,8 @@ export function RecordCard({
               className={cn(
                 "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-colors",
                 checked
-                  ? "border-[#1F242A] bg-[#F8F000] text-[#1F242A]"
-                  : "border-[#94A3B8] bg-white/80 text-transparent hover:border-[#1F242A]"
+                  ? "border-[#2563EB] bg-[#2563EB] text-white"
+                  : "border-[#CBD5E1] bg-white/80 text-transparent hover:border-[#09090B]"
               )}
             >
               <Check size={14} strokeWidth={2.75} aria-hidden="true" />

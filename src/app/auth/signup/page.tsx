@@ -53,13 +53,13 @@ function SignupForm() {
 
   return (
     <div>
-      <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] text-[#09090B] uppercase">
         Mulai workspace
       </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
         Buat akun Aurpact
       </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#525A62]">
+      <p className="mt-2 text-[15px] leading-relaxed text-[#52525B]">
         Akun pertama di instance ini menjadi owner workspace default Aurenco
         Core.
       </p>
@@ -129,11 +129,11 @@ function SignupForm() {
         </Button>
       </form>
 
-      <p className="mt-6 border-t border-[#E5E9ED] pt-5 text-[14px] text-[#525A62]">
+      <p className="mt-6 border-t border-[#F1F5F9] pt-5 text-[14px] text-[#52525B]">
         Sudah punya akun?{" "}
         <Link
           href="/login"
-          className="font-medium text-[#1F242A] underline decoration-[#C8D0D8] underline-offset-4 hover:decoration-[#1F242A]"
+          className="font-medium text-[#09090B] underline decoration-[#E2E8F0] underline-offset-4 hover:decoration-[#09090B]"
         >
           Masuk
         </Link>

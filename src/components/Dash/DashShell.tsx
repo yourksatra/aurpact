@@ -110,7 +110,7 @@ function SidebarContent({
         </Link>
       </div>
 
-      <div className="rounded-[18px] bg-[#363D45] px-3.5 py-3">
+      <div className="rounded-[18px] bg-[#18181B] px-3.5 py-3">
         <p className="text-[10px] font-semibold tracking-[0.12em] text-[#CBD5E1] uppercase">
           Workspace
         </p>
@@ -121,7 +121,7 @@ function SidebarContent({
           <span className="truncate text-[12px] text-[#CBD5E1]">
             {workspace?.slug ?? "aurenco-core"}
           </span>
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[#F8F000] px-2.5 py-0.5 text-[11px] font-semibold text-[#1F242A]">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[11px] font-semibold text-white">
             {workspace ? ROLE_LABELS[workspace.role] : "Operator"}
           </span>
         </div>
@@ -149,8 +149,8 @@ function SidebarContent({
                       className={cn(
                         "flex min-h-11 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-medium transition-colors",
                         active
-                          ? "bg-[#F8F000] text-[#1F242A] shadow-[0_1px_0_rgba(0,0,0,0.08)]"
-                          : "text-[#CBD5E1] hover:bg-[#363D45] hover:text-white"
+                          ? "bg-[#2563EB] text-white shadow-[0_1px_0_rgba(0,0,0,0.08)]"
+                          : "text-[#CBD5E1] hover:bg-[#18181B] hover:text-white"
                       )}
                     >
                       <Icon size={17} aria-hidden="true" />
@@ -164,9 +164,9 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="mt-auto rounded-[18px] bg-[#363D45] p-3.5">
+      <div className="mt-auto rounded-[18px] bg-[#18181B] p-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F8F000] text-[12px] font-bold text-[#1F242A]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[12px] font-bold text-white">
             {initials(user.name)}
           </span>
           <div className="min-w-0 flex-1">
@@ -177,7 +177,7 @@ function SidebarContent({
         <button
           type="button"
           onClick={onLogout}
-          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#DDE3E8] text-[13px] font-semibold text-[#1F242A] transition-colors hover:bg-white"
+          className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#F4F4F5] text-[13px] font-semibold text-[#09090B] transition-colors hover:bg-white"
         >
           <LogOut size={15} aria-hidden="true" />
           Keluar
@@ -237,9 +237,9 @@ function Shell({
   };
 
   return (
-    <div className="min-h-svh bg-[linear-gradient(135deg,#5C636A_0%,#4F565E_100%)] lg:p-3">
+    <div className="min-h-svh bg-[#F1F5F9] lg:p-3">
       <div className="flex min-h-svh gap-3 lg:min-h-[calc(100svh-24px)]">
-        <aside className="sticky top-3 hidden h-[calc(100svh-24px)] w-[256px] shrink-0 rounded-[28px] bg-[#2E343B] p-4 shadow-[0_18px_40px_rgba(15,20,25,0.18)] lg:block">
+        <aside className="sticky top-3 hidden h-[calc(100svh-24px)] w-[256px] shrink-0 rounded-[28px] bg-[#09090B] p-4 shadow-[0_18px_40px_rgba(9,9,11,0.18)] lg:block">
           <SidebarContent
             workspace={workspace}
             user={user}
@@ -249,26 +249,26 @@ function Shell({
           />
         </aside>
 
-        <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-[#DDE3E8] lg:min-h-[calc(100svh-24px)] lg:rounded-[28px] lg:shadow-[0_18px_40px_rgba(15,20,25,0.14)]">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 rounded-t-[28px] bg-[#2E343B] px-4 text-white lg:hidden">
+        <div className="flex min-h-svh min-w-0 flex-1 flex-col bg-[#F4F4F5] lg:min-h-[calc(100svh-24px)] lg:rounded-[28px] lg:border lg:border-[#E2E8F0] lg:shadow-[0_18px_40px_rgba(9,9,11,0.06)]">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 rounded-t-[28px] bg-[#09090B] px-4 text-white lg:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Buka menu navigasi"
               aria-expanded={menuOpen}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#DDE3E8] text-[#1F242A] transition-colors hover:bg-white"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F4F4F5] text-[#09090B] transition-colors hover:bg-white"
             >
               <Menu size={19} aria-hidden="true" />
             </button>
             <div className="flex min-w-0 items-center gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F8F000] text-[11px] font-bold text-[#1F242A]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
                 {initials(user.name)}
               </span>
               <span className="truncate text-[14px] font-semibold text-white">
                 {workspace?.name ?? "Aurpact"}
               </span>
             </div>
-            <span className="rounded-full bg-[#363D45] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
+            <span className="rounded-full bg-[#18181B] px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1]">
               {workspace ? ROLE_LABELS[workspace.role] : "Operator"}
             </span>
           </header>
@@ -285,14 +285,14 @@ function Shell({
             type="button"
             aria-label="Tutup menu"
             onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-[#1F242A]/55 backdrop-blur-[2px]"
+            className="absolute inset-0 bg-[#09090B]/55 backdrop-blur-[2px]"
           />
-          <div className="absolute inset-y-0 left-0 flex w-[286px] max-w-[86vw] flex-col rounded-r-[28px] bg-[#2E343B] p-4 shadow-[0_24px_60px_rgba(15,20,25,0.35)]">
+          <div className="absolute inset-y-0 left-0 flex w-[286px] max-w-[86vw] flex-col rounded-r-[28px] bg-[#09090B] p-4 shadow-[0_24px_60px_rgba(9,9,11,0.35)]">
             <button
               type="button"
               onClick={() => setMenuOpen(false)}
               aria-label="Tutup menu navigasi"
-              className="absolute top-5 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#363D45] text-white transition-colors hover:bg-[#3E464F]"
+              className="absolute top-5 right-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#18181B] text-white transition-colors hover:bg-[#27272A]"
             >
               <X size={18} aria-hidden="true" />
             </button>

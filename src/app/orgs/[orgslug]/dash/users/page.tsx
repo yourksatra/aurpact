@@ -43,10 +43,10 @@ const ROLE_LABELS: Record<MemberRole, string> = {
 };
 
 const ROLE_STYLES: Record<MemberRole, string> = {
-  owner: "bg-[#1F242A] text-white",
-  admin: "bg-[#F8F000] text-[#1F242A]",
-  operator: "bg-[#DDF2B5] text-[#2D4711]",
-  viewer: "bg-[#E5E9ED] text-[#4B5563]",
+  owner: "bg-[#09090B] text-white",
+  admin: "bg-[#2563EB] text-white",
+  operator: "bg-[#D1FAE5] text-[#065F46]",
+  viewer: "bg-[#F1F5F9] text-[#3F3F46]",
 };
 
 function initials(name: string) {
@@ -212,13 +212,13 @@ export default function UsersPage() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#525A62] uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.14em] text-[#52525B] uppercase">
             Akses &amp; peran workspace
           </p>
-          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A] sm:text-[32px]">
+          <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B] sm:text-[32px]">
             Pengguna workspace
           </h1>
-          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#525A62]">
+          <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#52525B]">
             Kelola anggota dan peran RBAC: Owner, Admin, Operator, dan Viewer.
             Hanya Owner dan Admin yang dapat mengelola daftar ini.
           </p>
@@ -231,7 +231,7 @@ export default function UsersPage() {
               setAddForm({ name: "", email: "", password: "", role: "operator" });
               setAddOpen(true);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#F8F000] px-4 text-[13px] font-semibold text-[#1F242A] shadow-[0_1px_0_rgba(15,20,25,0.06)] transition-colors hover:bg-[#EAE200]"
+            className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2563EB] px-4 text-[13px] font-semibold text-white shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#1D4ED8]"
           >
             <UserPlus size={15} aria-hidden="true" />
             Tambah anggota
@@ -242,7 +242,7 @@ export default function UsersPage() {
       {notice ? (
         <Alert
           tone="success"
-          className="rounded-[16px] border-transparent bg-[#DDF2B5] text-[#2D4711]"
+          className="rounded-[16px] border-transparent bg-[#D1FAE5] text-[#065F46]"
         >
           {notice}
         </Alert>
@@ -252,18 +252,18 @@ export default function UsersPage() {
       ) : null}
 
       {!canManage ? (
-        <div className="rounded-[22px] bg-[#DDE3E8] p-5 sm:p-6">
+        <div className="rounded-[22px] bg-[#F4F4F5] p-5 sm:p-6">
           <div className="flex items-start gap-3.5">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2E343B] text-[#F8F000]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[#60A5FA]">
               <ShieldCheck size={18} aria-hidden="true" />
             </span>
             <div>
-              <h2 className="text-[15px] font-semibold text-[#1F242A]">
+              <h2 className="text-[15px] font-semibold text-[#09090B]">
                 Manajemen anggota terbatas untuk Owner dan Admin
               </h2>
-              <p className="mt-1.5 max-w-[58ch] text-[13.5px] leading-relaxed text-[#525A62]">
+              <p className="mt-1.5 max-w-[58ch] text-[13.5px] leading-relaxed text-[#52525B]">
                 Anda masuk sebagai{" "}
-                <span className="font-semibold text-[#1F242A]">
+                <span className="font-semibold text-[#09090B]">
                   {ROLE_LABELS[actorRole]}
                 </span>
                 . Minta Owner atau Admin workspace untuk menambah anggota, mengubah
@@ -271,11 +271,11 @@ export default function UsersPage() {
               </p>
               {session ? (
                 <div className="mt-4 inline-flex items-center gap-2.5 rounded-full bg-white px-3.5 py-2 text-[12.5px]">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1F242A] text-[10px] font-bold text-white">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#09090B] text-[10px] font-bold text-white">
                     {initials(session.user.name)}
                   </span>
-                  <span className="font-semibold text-[#1F242A]">{session.user.name}</span>
-                  <span className="text-[#525A62]">{session.user.email}</span>
+                  <span className="font-semibold text-[#09090B]">{session.user.name}</span>
+                  <span className="text-[#52525B]">{session.user.email}</span>
                 </div>
               ) : null}
             </div>
@@ -308,7 +308,7 @@ export default function UsersPage() {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#1F242A] px-3.5 py-1.5 text-[12px] font-semibold text-white">
+            <span className="rounded-full bg-[#09090B] px-3.5 py-1.5 text-[12px] font-semibold text-white">
               {members.length} anggota
             </span>
             {(["owner", "admin", "operator", "viewer"] as MemberRole[]).map((role) => {
@@ -344,32 +344,32 @@ export default function UsersPage() {
                     className={cn(
                       "rounded-[22px] p-4 sm:p-5",
                       index % 2 === 1
-                        ? "bg-[#DDE3E8]"
-                        : "bg-white shadow-[0_1px_0_rgba(15,20,25,0.05)]"
+                        ? "bg-[#F4F4F5]"
+                        : "bg-white shadow-[0_1px_0_rgba(9,9,11,0.05)]"
                     )}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3.5">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1F242A] text-[12px] font-bold text-white">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#09090B] text-[12px] font-bold text-white">
                           {initials(member.user.name)}
                         </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#1F242A]">
+                            <h2 className="truncate text-[15px] font-semibold tracking-[-0.01em] text-[#09090B]">
                               {member.user.name}
                             </h2>
                             {isSelf ? (
-                              <span className="rounded-full bg-[#F8F000] px-2 py-0.5 text-[10px] font-bold text-[#1F242A]">
+                              <span className="rounded-full bg-[#2563EB] px-2 py-0.5 text-[10px] font-bold text-white">
                                 Anda
                               </span>
                             ) : null}
                             {isOwner ? (
-                              <span className="rounded-full bg-[#1F242A] px-2 py-0.5 text-[10px] font-bold text-white">
+                              <span className="rounded-full bg-[#09090B] px-2 py-0.5 text-[10px] font-bold text-white">
                                 Pemilik workspace
                               </span>
                             ) : null}
                           </div>
-                          <p className="mt-0.5 truncate text-[12.5px] text-[#525A62]">
+                          <p className="mt-0.5 truncate text-[12.5px] text-[#52525B]">
                             {member.user.email}
                           </p>
                           <p className="mt-1 text-[11.5px] text-[#6B7280]">
@@ -392,7 +392,7 @@ export default function UsersPage() {
                         <div className="flex items-center gap-2">
                           <label
                             htmlFor={`role-${member.user.id}`}
-                            className="text-[12px] font-medium text-[#525A62]"
+                            className="text-[12px] font-medium text-[#52525B]"
                           >
                             Peran
                           </label>
@@ -403,7 +403,7 @@ export default function UsersPage() {
                             onChange={(e) =>
                               void changeRole(member, e.target.value as MemberRole)
                             }
-                            className="h-9 rounded-full border border-[#C8D0D8] bg-white px-3 text-[12.5px] font-medium text-[#1F242A] focus:border-[#1F242A] focus:outline-none disabled:opacity-50"
+                            className="h-9 rounded-full border border-[#E2E8F0] bg-white px-3 text-[12.5px] font-medium text-[#09090B] focus:border-[#09090B] focus:outline-none disabled:opacity-50"
                           >
                             {roleOptions.map((role) => (
                               <option key={role} value={role}>
@@ -462,7 +462,7 @@ export default function UsersPage() {
             <Button
               type="submit"
               form="member-add-form"
-              className="rounded-full bg-[#F8F000] text-[#1F242A] hover:bg-[#EAE200] disabled:hover:bg-[#F8F000]"
+              className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
               disabled={addSaving}
             >
               {addSaving ? "Menambahkan…" : "Tambah anggota"}

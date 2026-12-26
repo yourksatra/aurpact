@@ -41,13 +41,13 @@ function ResetForm() {
 
   return (
     <div>
-      <p className="text-[12px] font-medium tracking-[0.08em] text-[#1F242A] uppercase">
+      <p className="text-[12px] font-medium tracking-[0.08em] text-[#09090B] uppercase">
         Reset kata sandi
       </p>
-      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#1F242A]">
+      <h1 className="mt-2 text-[28px] leading-tight font-semibold tracking-[-0.03em] text-[#09090B]">
         Buat kata sandi baru
       </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-[#525A62]">
+      <p className="mt-2 text-[15px] leading-relaxed text-[#52525B]">
         Semua sesi lama akan dikeluarkan setelah kata sandi diganti.
       </p>
 
@@ -56,7 +56,7 @@ function ResetForm() {
           <Alert>Tautan reset tidak lengkap atau tidak valid.</Alert>
           <Link
             href="/forgot"
-            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#F8F000] text-[14px] font-semibold text-[#1F242A] hover:bg-[#EAE200]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#2563EB] text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
           >
             Minta tautan baru
           </Link>
@@ -68,7 +68,7 @@ function ResetForm() {
           </Alert>
           <Link
             href="/login"
-            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#F8F000] text-[14px] font-semibold text-[#1F242A] hover:bg-[#EAE200]"
+            className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#2563EB] text-[14px] font-semibold text-white hover:bg-[#1D4ED8]"
           >
             Ke halaman masuk
           </Link>
@@ -106,10 +106,10 @@ function ResetForm() {
         </form>
       )}
 
-      <p className="mt-6 border-t border-[#E5E9ED] pt-5 text-[14px] text-[#525A62]">
+      <p className="mt-6 border-t border-[#F1F5F9] pt-5 text-[14px] text-[#52525B]">
         <Link
           href="/login"
-          className="font-medium text-[#1F242A] underline decoration-[#C8D0D8] underline-offset-4 hover:decoration-[#1F242A]"
+          className="font-medium text-[#09090B] underline decoration-[#E2E8F0] underline-offset-4 hover:decoration-[#09090B]"
         >
           Kembali ke halaman masuk
         </Link>

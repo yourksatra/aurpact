@@ -11,7 +11,17 @@ export async function GET(request: Request, context: Context) {
   return workspaceApi(request, (await context.params).orgslug, async workspaceId => {
     const offers = await prisma.dealOffer.findMany({
       where: {product: {workspaceId}, lead: {workspaceId}},
-      include: {product: true, lead: true}, orderBy: {createdAt: "desc"},
+      include: {
+        product: true,
+        lead: true,
+        invoices: {
+          where: {status: {not: "void"}},
+          orderBy: [{createdAt: "desc"}, {id: "desc"}],
+          take: 1,
+          select: {id: true, number: true, status: true},
+        },
+      },
+      orderBy: {createdAt: "desc"},
     });
     return Response.json({offers});
   });
@@ -29,6 +39,9 @@ export async function POST(request: Request, context: Context) {
         productId: product.id, leadId: lead.id, offeredPrice: check.offeredPrice, discountPct: check.discountPct, auditorPassed: true,
       }});
       if (!input.createPaymentLink) return created;
+      if (process.env.NODE_ENV === "production") {
+        throw new CatalogError(422, "Tautan pembayaran mock tidak tersedia di production. Gunakan invoice transfer manual.");
+      }
       const {paymentUrl} = await new MockPaymentAdapter().createPaymentLink({
         offerId: created.id, amount: check.offeredPrice, currency: product.currency, customerName: lead.name, description: product.name,
       });

@@ -18,12 +18,21 @@ export async function GET(request: Request, context: Context) {
 
     const drafts = await prisma.outboundDraft.findMany({
       where,
-      include: { lead: true, offer: { include: { product: true } } },
+      include: {
+        lead: true,
+        offer: { include: { product: true } },
+        jobs: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
+      },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     });
+    const presented = drafts.map(({ jobs, ...draft }) => ({
+      ...draft,
+      edited: isEditedDraft(draft),
+      job: jobs[0] ?? null,
+    }));
     return Response.json({
-      drafts: drafts.map(draft => ({ ...draft, edited: isEditedDraft(draft) })),
-      total: drafts.length,
+      drafts: presented,
+      total: presented.length,
       ...getDraftEditStats(drafts),
     });
   });

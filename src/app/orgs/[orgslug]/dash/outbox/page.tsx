@@ -21,6 +21,20 @@ import { apiError, cn, dashBasePath, formatCurrency, formatDate } from "@/lib/ut
 
 type DraftStatus = "draft" | "approved" | "sent" | "rejected";
 
+interface OutboundJobRow {
+  id: string;
+  channelProvider: string;
+  status: string;
+  attempts: number;
+  nextAttemptAt: string;
+  lastError: string | null;
+  providerMessageId: string | null;
+  requiresReconcile: boolean;
+  createdAt: string;
+  updatedAt: string;
+  sentAt: string | null;
+}
+
 interface DraftRow {
   id: string;
   leadId: string;
@@ -37,6 +51,7 @@ interface DraftRow {
   createdAt: string;
   updatedAt: string;
   edited: boolean;
+  job: OutboundJobRow | null;
   lead: {
     id: string;
     name: string;
@@ -75,6 +90,16 @@ const STATUS_META: Record<DraftStatus, { label: string; className: string; dot: 
     className: "bg-[#FEE2E2] text-[#991B1B]",
     dot: "bg-[#B91C1C]",
   },
+};
+
+const JOB_STATUS_META: Record<string, { label: string; className: string }> = {
+  queued: { label: "Antre", className: "bg-[#F1F5F9] text-[#3F3F46]" },
+  paused_quiet_hours: { label: "Ditahan jam tenang", className: "bg-[#FEF3C7] text-[#92400E]" },
+  paused_quota: { label: "Ditahan kuota habis", className: "bg-[#FEF3C7] text-[#92400E]" },
+  processing: { label: "Sedang diproses", className: "bg-[#DBEAFE] text-[#1E40AF]" },
+  sent: { label: "Terkirim ke provider", className: "bg-[#D1FAE5] text-[#065F46]" },
+  failed: { label: "Gagal", className: "bg-[#FEE2E2] text-[#991B1B]" },
+  canceled: { label: "Dibatalkan", className: "bg-[#FEE2E2] text-[#991B1B]" },
 };
 
 const PIPELINE_LABELS: Record<string, string> = {
@@ -121,6 +146,7 @@ export default function OutboxPage() {
   const { session } = useAuth();
   const membership = session?.workspaces.find((w) => w.slug === orgslug);
   const canAct = Boolean(membership && membership.role !== "viewer");
+  const canReconcile = membership?.role === "owner" || membership?.role === "admin";
 
   const [drafts, setDrafts] = useState<DraftRow[]>([]);
   const [editRate, setEditRate] = useState({ editRate: 0, editedCount: 0 });
@@ -141,6 +167,7 @@ export default function OutboxPage() {
   const [acting, setActing] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [editBody, setEditBody] = useState("");
+  const [confirmReconcile, setConfirmReconcile] = useState(false);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -223,6 +250,7 @@ export default function OutboxPage() {
       setEditing(false);
       setActionError(null);
       setDetailError(null);
+      setConfirmReconcile(false);
       const local = drafts.find((draft) => draft.id === id);
       if (local) {
         setDetail(local);
@@ -256,6 +284,7 @@ export default function OutboxPage() {
     setEditing(false);
     setActionError(null);
     setDetailError(null);
+    setConfirmReconcile(false);
   }
 
   async function refreshAfterMutation() {
@@ -306,10 +335,46 @@ export default function OutboxPage() {
         return next;
       });
       await refreshAfterMutation();
-      if (action === "send") setNotice("Draf terkirim ke kanal mock dan tercatat sebagai pesan keluar.");
+      if (action === "send")
+        setNotice(
+          "Draf masuk antrean pengiriman. Worker memproses sesuai pacing, jam tenang, dan kuota channel."
+        );
       if (action === "approve") setNotice("Draf disetujui dan siap dikirim.");
       if (action === "reject") setNotice("Draf ditolak dan tidak akan dikirim.");
       if (action === "edit") setNotice("Perubahan manual disimpan; draf kembali menunggu persetujuan.");
+    } catch {
+      setActionError("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setActing(null);
+    }
+  }
+
+  async function retryJob(job: OutboundJobRow) {
+    if (!activeId || acting) return;
+    setActionError(null);
+    setActing("retry");
+    try {
+      const res = await apiFetch(
+        `/api/orgs/${orgslug}/outbox/jobs/${job.id}/retry`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(
+            job.requiresReconcile ? { confirmNotDelivered: confirmReconcile } : {}
+          ),
+        }
+      );
+      if (!res.ok) {
+        setActionError(await apiError(res, "Job gagal diantrekan ulang."));
+        return;
+      }
+      setConfirmReconcile(false);
+      await refreshAfterMutation();
+      setNotice(
+        job.requiresReconcile
+          ? "Rekonsiliasi dikonfirmasi dan job diantrekan ulang."
+          : "Job diantrekan ulang untuk diproses worker."
+      );
     } catch {
       setActionError("Tidak dapat terhubung ke server. Coba lagi.");
     } finally {
@@ -568,6 +633,32 @@ export default function OutboxPage() {
                     {draft.auditorPassed ? "Auditor lulus" : "Ada temuan auditor"}
                     {draft.edited ? " · Diedit manual" : ""}
                   </p>
+                  {draft.job ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#52525B]">
+                      <span
+                        className={cn(
+                          "inline-flex rounded-full px-2 py-0.5 font-semibold",
+                          (JOB_STATUS_META[draft.job.status]?.className ??
+                            "bg-[#F1F5F9] text-[#3F3F46]")
+                        )}
+                      >
+                        Antrean: {JOB_STATUS_META[draft.job.status]?.label ?? draft.job.status}
+                      </span>
+                      <span>
+                        {draft.job.channelProvider} · percobaan {draft.job.attempts}
+                      </span>
+                      {draft.job.requiresReconcile ? (
+                        <span className="font-semibold text-[#991B1B]">
+                          perlu rekonsiliasi
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  {draft.job?.lastError && draft.job.status === "failed" ? (
+                    <p className="mt-1.5 line-clamp-2 text-[12px] text-[#991B1B]">
+                      {draft.job.lastError}
+                    </p>
+                  ) : null}
                 </RecordCard>
               </li>
             );
@@ -635,14 +726,14 @@ export default function OutboxPage() {
                     {acting === "edit" ? "Menyimpan…" : "Simpan perubahan"}
                   </Button>
                 ) : null}
-                {canAct && !editing && activeDraft.status === "approved" ? (
+                {canAct && !editing && activeDraft.status === "approved" && !activeDraft.job ? (
                   <Button
                     className="rounded-full bg-[#2563EB] text-white hover:bg-[#1D4ED8] disabled:hover:bg-[#2563EB]"
                     disabled={Boolean(acting)}
                     onClick={() => void runAction("send")}
                   >
                     <Send size={14} aria-hidden="true" />
-                    {acting === "send" ? "Mengirim…" : "Kirim sekarang"}
+                    {acting === "send" ? "Mengantrekan…" : "Kirim sekarang"}
                   </Button>
                 ) : null}
               </div>
@@ -774,6 +865,115 @@ export default function OutboxPage() {
                 )}
               </>
             )}
+
+            {activeDraft.job ? (
+              <section className="rounded-[16px] border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-[11px] font-semibold tracking-[0.1em] text-[#52525B] uppercase">
+                    Status antrean pengiriman
+                  </h3>
+                  <span
+                    className={cn(
+                      "inline-flex rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold",
+                      JOB_STATUS_META[activeDraft.job.status]?.className ??
+                        "bg-[#F1F5F9] text-[#3F3F46]"
+                    )}
+                  >
+                    {JOB_STATUS_META[activeDraft.job.status]?.label ??
+                      activeDraft.job.status}
+                  </span>
+                </div>
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-[12.5px] sm:grid-cols-4">
+                  <div>
+                    <dt className="text-[11px] text-[#6B7280]">Provider</dt>
+                    <dd className="mt-0.5 font-medium text-[#09090B]">
+                      {activeDraft.job.channelProvider}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#6B7280]">Percobaan</dt>
+                    <dd className="tabular-nums mt-0.5 font-medium text-[#09090B]">
+                      {activeDraft.job.attempts}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#6B7280]">Jadwal berikutnya</dt>
+                    <dd className="mt-0.5 font-medium text-[#09090B]">
+                      {formatDate(activeDraft.job.nextAttemptAt)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-[#6B7280]">ID pesan provider</dt>
+                    <dd className="mt-0.5 truncate font-medium text-[#09090B]">
+                      {activeDraft.job.providerMessageId ?? "—"}
+                    </dd>
+                  </div>
+                </dl>
+                {activeDraft.job.lastError ? (
+                  <p className="mt-3 rounded-[12px] bg-[#FEE2E2] px-3 py-2 text-[12px] leading-relaxed text-[#991B1B]">
+                    {activeDraft.job.lastError}
+                  </p>
+                ) : null}
+                {activeDraft.job.status === "failed" ? (
+                  activeDraft.job.requiresReconcile ? (
+                    <div className="mt-3 space-y-2">
+                      <Alert tone="warning">
+                        Hasil provider ambigu: pesan mungkin sudah diterima penerima.
+                        Rekonsiliasi hanya dapat dilakukan Owner/Admin setelah memastikan
+                        pesan <strong>belum</strong> terkirim.
+                      </Alert>
+                      {canReconcile ? (
+                        <>
+                          <label className="flex cursor-pointer items-start gap-2 text-[12.5px] leading-relaxed text-[#374151]">
+                            <input
+                              type="checkbox"
+                              checked={confirmReconcile}
+                              onChange={(e) => setConfirmReconcile(e.target.checked)}
+                              disabled={Boolean(acting)}
+                              className="mt-0.5 h-4 w-4 shrink-0 accent-[#09090B]"
+                            />
+                            Saya mengonfirmasi pesan belum diterima penerima dan boleh
+                            diantrekan ulang.
+                          </label>
+                          <Button
+                            size="sm"
+                            variant="dark"
+                            disabled={Boolean(acting) || !confirmReconcile}
+                            onClick={() => void retryJob(activeDraft.job!)}
+                          >
+                            {acting === "retry"
+                              ? "Mengantrekan ulang…"
+                              : "Konfirmasi & antrekan ulang"}
+                          </Button>
+                        </>
+                      ) : (
+                        <p className="text-[12px] text-[#52525B]">
+                          Minta Owner/Admin melakukan rekonsiliasi job ini.
+                        </p>
+                      )}
+                    </div>
+                  ) : canAct ? (
+                    <div className="mt-3">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={Boolean(acting)}
+                        onClick={() => void retryJob(activeDraft.job!)}
+                      >
+                        {acting === "retry"
+                          ? "Mengantrekan ulang…"
+                          : "Antrekan ulang job"}
+                      </Button>
+                    </div>
+                  ) : null
+                ) : null}
+              </section>
+            ) : activeDraft.status === "approved" ? (
+              <p className="rounded-[16px] bg-[#F4F4F5] px-3.5 py-2.5 text-[12.5px] text-[#52525B]">
+                Draf disetujui namun belum masuk antrean. Klik <strong>Kirim sekarang</strong>{" "}
+                untuk mengantrekan pengiriman.
+              </p>
+            ) : null}
 
             <dl className="grid grid-cols-2 gap-3 border-t border-[#F1F5F9] pt-4 text-[13px] sm:grid-cols-4">
               <div>

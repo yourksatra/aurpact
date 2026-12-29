@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth, type AuthEmailDelivery } from "@/components/Contexts/AuthContext";
 import { Alert, Button, Spinner } from "@/components/ui";
 
 function VerifyEmailContent() {
@@ -16,6 +16,7 @@ function VerifyEmailContent() {
   );
   const [message, setMessage] = useState<string | null>(null);
   const [debugToken, setDebugToken] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<AuthEmailDelivery | undefined>(undefined);
   const ran = useRef(false);
 
   useEffect(() => {
@@ -42,6 +43,7 @@ function VerifyEmailContent() {
       return;
     }
     setDebugToken(result.debugToken ?? null);
+    setDelivery(result.delivery);
     setState("success");
     setMessage("Tautan verifikasi baru sudah dibuat.");
   }
@@ -76,6 +78,12 @@ function VerifyEmailContent() {
       {state === "success" ? (
         <div className="mt-7 space-y-4">
           <Alert tone="success">{message}</Alert>
+          {delivery && delivery !== "sent" ? (
+            <Alert tone="warning">
+              Email verifikasi belum terkirim karena layanan email belum dikonfigurasi,
+              nonaktif, atau gagal. Periksa Gmail SMTP di menu Channel (Owner/Admin).
+            </Alert>
+          ) : null}
           {debugToken ? (
             <Alert tone="info">
               Lingkungan dev:{" "}

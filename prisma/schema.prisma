@@ -25,6 +25,14 @@ model Workspace {
   members  WorkspaceMember[]
   products Product[]
   leads    Lead[]
+  channelConfigs ChannelConfig[]
+  paymentConfigs PaymentConfig[]
+  auditLogs      AuditLog[]
+  outboundJobs   OutboundJob[]
+  channelUsages  ChannelUsage[]
+  webhookEvents  WebhookEvent[]
+  invoices       Invoice[]
+  aiConfig       AiConfig?
 
   @@map("workspaces")
 }
@@ -62,6 +70,8 @@ model Lead {
   pipeline   String   @default("new")
   needsReply Boolean  @default(false)
   lastIntent String?
+  optedOut   Boolean  @default(false)
+  optedOutAt DateTime?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -124,6 +134,7 @@ model OutboundDraft {
 
   offerId String?
   offer   DealOffer? @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  jobs    OutboundJob[]
 
   @@index([leadId, status])
   @@index([offerId])
@@ -147,6 +158,7 @@ model DealOffer {
   productId String
 
   drafts OutboundDraft[]
+  invoices Invoice[]
 
   @@map("deal_offers")
 }
@@ -179,6 +191,7 @@ model User {
   products        Product[]
 
   leadNotes LeadNote[]
+  verifiedInvoices Invoice[]
 
   @@map("users")
 }
@@ -221,4 +234,156 @@ model AuthToken {
 
   @@index([userId, type])
   @@map("auth_tokens")
+}
+
+model ChannelConfig {
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  providerKey String
+  publicConfig Json
+  encryptedSecrets String
+  webhookSecretEncrypted String?
+  enabled Boolean @default(false)
+  isDefault Boolean @default(false)
+  lastTestedAt DateTime?
+  lastTestStatus String?
+  lastError String?
+  updatedAt DateTime @updatedAt
+
+  @@id([workspaceId, providerKey])
+  @@map("channel_configs")
+}
+
+model PaymentConfig {
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  providerKey String
+  publicConfig Json
+  enabled Boolean @default(false)
+  isDefault Boolean @default(false)
+  lastTestedAt DateTime?
+  lastTestStatus String?
+  lastError String?
+  updatedAt DateTime @updatedAt
+
+  @@id([workspaceId, providerKey])
+  @@map("payment_configs")
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  actorUserId String?
+  action String
+  entityType String
+  entityId String
+  metadata Json?
+  createdAt DateTime @default(now())
+
+  @@index([workspaceId, createdAt])
+  @@map("audit_logs")
+}
+
+model OutboundJob {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  draftId String
+  draft OutboundDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  channelProvider String
+  idempotencyKey String @unique
+  status String @default("queued") // queued | paused_quiet_hours | paused_quota | processing | sent | failed | canceled
+  attempts Int @default(0)
+  nextAttemptAt DateTime @default(now())
+  leaseUntil DateTime?
+  lastError String?
+  providerMessageId String?
+  requiresReconcile Boolean @default(false)
+  quotaPeriod String?
+  createdById String?
+  approvedById String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sentAt DateTime?
+
+  @@index([workspaceId, status, nextAttemptAt])
+  @@index([draftId, createdAt])
+  @@map("outbound_jobs")
+}
+
+model ChannelUsage {
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  providerKey String
+  period String // YYYY-MM in Asia/Jakarta
+  used Int @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@id([workspaceId, providerKey, period])
+  @@map("channel_usages")
+}
+
+model WebhookEvent {
+  id String @id @default(cuid())
+  workspaceId String?
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  providerKey String
+  eventKey String
+  status String @default("received") // received | processed | failed
+  payload Json?
+  error String?
+  createdAt DateTime @default(now())
+  processedAt DateTime?
+
+  @@unique([providerKey, eventKey])
+  @@index([workspaceId, createdAt])
+  @@map("webhook_events")
+}
+
+model AiConfig {
+  id String @id @default(cuid())
+  workspaceId String @unique
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  provider String
+  baseUrl String
+  model String
+  encryptedApiKey String?
+  enabled Boolean @default(true)
+  temperature Float @default(0)
+  timeoutMs Int @default(8000)
+  lastTestedAt DateTime?
+  lastTestStatus String?
+  lastError String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ai_configs")
+}
+
+model Invoice {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  offerId String
+  offer DealOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  number String
+  amount Int
+  currency String
+  status String @default("unpaid") // unpaid | awaiting_verification | paid | void
+  bankSnapshot Json
+  paymentNote String?
+  voidReason String?
+  issuedAt DateTime @default(now())
+  paidAt DateTime?
+  voidedAt DateTime?
+  verifiedById String?
+  verifiedBy User? @relation(fields: [verifiedById], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workspaceId, number])
+  @@index([workspaceId, status])
+  @@index([offerId])
+  @@map("invoices")
 }

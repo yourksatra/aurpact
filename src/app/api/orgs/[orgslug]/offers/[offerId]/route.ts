@@ -16,6 +16,12 @@ export async function PATCH(request: Request, context: Context) {
   return workspaceApi(request, orgslug, async (workspaceId, _userId, role) => {
     const { action } = offerAction.parse(await request.json());
     try {
+      if (
+        process.env.NODE_ENV === "production" &&
+        (action === "simulate_payment" || action === "regenerate_payment_link")
+      ) {
+        throw new CatalogError(403, "Pembayaran mock hanya tersedia di development/test. Gunakan invoice transfer manual.");
+      }
       const offer = await prisma.$transaction(async tx => {
         if (action === "simulate_payment") {
           if (role !== "owner" && role !== "admin") {
@@ -33,6 +39,16 @@ export async function PATCH(request: Request, context: Context) {
           throw new CatalogError(409, "Status penawaran ini sudah final.");
         }
         if (action === "expire") {
+          const activeInvoice = await tx.invoice.findFirst({
+            where: { offerId, workspaceId, status: { not: "void" } },
+            select: { number: true },
+          });
+          if (activeInvoice) {
+            throw new CatalogError(
+              409,
+              `Penawaran memiliki invoice aktif (${activeInvoice.number}). Batalkan invoice terlebih dahulu di menu Pembayaran.`
+            );
+          }
           return tx.dealOffer.update({
             where: { id: offerId },
             data: { status: "expired" },
@@ -40,10 +56,17 @@ export async function PATCH(request: Request, context: Context) {
           });
         }
 
-        if (action === "approve" && current.status === "approved" && current.paymentUrl) return current;
+        if (action === "approve" && current.status === "approved") return current;
         const check = validateOfferPrice(current.product, current.discountPct);
         if (!check.allowed || current.offeredPrice !== check.offeredPrice || !current.product.active) {
           throw new CatalogError(422, "Harga penawaran perlu diperiksa ulang terhadap katalog aktif.");
+        }
+        if (action === "approve" && process.env.NODE_ENV === "production") {
+          return tx.dealOffer.update({
+            where: { id: offerId },
+            data: { status: "approved" },
+            include: { lead: true, product: true },
+          });
         }
         const { paymentUrl } = await new MockPaymentAdapter().createPaymentLink({
           offerId,

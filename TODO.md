@@ -1,9 +1,9 @@
-# Aurpact — TODO Eksekusi Menuju Project Jadi (UI `ui-baru.webp`)
+# Aurpact — TODO Production Readiness Aurenco
 
-> **Status Terkini (26 Des 2026):**
-> - Branch kerja: `dev` di atas commit `b6d4c50`; Phase 0–3 selesai (`34/34` unit test lulus, PostgreSQL sinkron dengan seed, Chromium QA `36/36` lulus, smoke interaksi `28/28` lulus).
+> **Status Terkini (27 Des 2026):**
+> - Branch kerja `dev`, HEAD `d99ce27`. Phase 0–2 selesai; channel dan pembayaran yang tersedia saat ini masih mock.
 > - Landing page, dashboard, auth, dan komponen UI sudah di-commit di `dev`; `ui-baru.webp` disimpan sebagai referensi dev di root (bukan `public/`).
-> - Target hari ini: **Project langsung jadi & hidup end-to-end** (Phase 2 Outbox + Leads Pipeline + Users/Settings/Account + Webhook Mock + CSV Lead Import) dengan **seluruh UI dirombak mengikuti bahasa visual `ui-baru.webp`**.
+> - Target aktif: **MVP operasional Aurenco** dengan Gmail SMTP, Fonnte (maksimal 1.000 pesan outbound yang diterima provider per bulan kalender Jakarta), dan transfer bank manual. Checklist live ada di Bagian 6.
 > - Keputusan tetap: **Root `/` tetap Landing Page**, **Single-Tenant** (`aurenco-core`), **Exclude Google OAuth & Superadmin Multi-Tenant**.
 
 ---
@@ -192,3 +192,61 @@
 - [x] Outbox menggunakan `PillToolbar`, `PillTabs`, dan `RecordCard`. Leads menggunakan `PipelineFunnelBar` dan `RecordCard` dengan pilihan tabel. Produk menggunakan `RecordCard` untuk harga, batas diskon, dan aksi CRUD.
 
 - [x] `pnpm typecheck`, tujuh file tes, `git diff --check`, dan build produksi Webpack lulus. Chromium lulus 36/36 pemeriksaan pada 1440, 768, dan 390 px serta 28/28 uji interaksi, termasuk checkbox aksi massal Outbox, filter funnel Leads, dan modal edit Produk. Server QA lokal dihentikan. Bukti sinkronisasi schema dan seed idempoten tetap tercatat pada verifikasi Brian di atas.
+
+---
+
+## 6. TODO — MVP Live Aurenco (Gmail SMTP, Fonnte, Transfer Manual)
+
+> Urutan dan keputusan arsitektur lengkap ada di [PLAN.md Bagian 7](./PLAN.md#7-rencana-production-readiness-channel-payment-gateway-queue--hardening).
+> **Provider default:** Email memakai Gmail SMTP, WhatsApp memakai Fonnte dengan batas 1.000 pesan outbound yang diterima provider per workspace per bulan kalender Asia/Jakarta, dan pembayaran memakai transfer bank manual.
+> **Ekstensibilitas:** Pengaturan menampilkan provider yang terdaftar dan siap dipakai. Provider baru memerlukan adapter + test satu kali; setelah dirilis, Owner/Admin mengatur kredensial dan mengaktifkannya dari pengaturan tanpa perubahan kode per workspace. Jangan tampilkan integrasi yang belum benar-benar tersedia.
+
+### 6A. Fondasi Keamanan, Konfigurasi, dan Database
+
+- [x] Siapkan penyimpanan konfigurasi channel dan pembayaran per workspace dengan validasi provider key di server.
+- [x] Siapkan enkripsi secret AES-256-GCM dengan validasi `INTEGRATION_ENCRYPTION_KEY`. API hanya menampilkan status kredensial channel.
+- [x] Siapkan baseline Prisma dan migrasi aditif pertama untuk konfigurasi serta audit.
+- [x] Siapkan endpoint pengaturan Owner/Admin dengan validasi per provider dan perlindungan origin untuk perubahan data.
+- [ ] Lengkapi migrasi antrean, kuota, invoice, dan event webhook saat model terkait diimplementasikan.
+- [ ] Uji redaksi log dan akses endpoint integrasi melalui smoke test dengan database pengujian.
+
+### 6B. Gmail SMTP dan Fonnte
+
+- [ ] Implementasikan adapter Gmail SMTP dengan host default `smtp.gmail.com`, port TLS/STARTTLS, koneksi uji, serta sender name/address yang dapat diatur. Kredensial disimpan terenkripsi; UI meminta kredensial yang valid untuk akun Gmail, bukan password akun biasa.
+- [ ] Gunakan SMTP aktif untuk email lead dan email verifikasi, reset password, serta magic login. Hapus jalur `debugToken` di production; kegagalan kirim harus terlihat bagi operator dan tidak membocorkan token.
+- [ ] Implementasikan adapter Fonnte untuk pesan WhatsApp, uji koneksi/pesan, webhook inbound dengan verifikasi secret sesuai dukungan provider, dan pemrosesan opt-out `STOP`.
+- [ ] Enforce batas Fonnte 1.000 pesan outbound per workspace per bulan kalender `Asia/Jakarta`. Satu penerima dihitung sebagai satu pesan ketika diterima Fonnte; pesan uji ikut dihitung, penolakan eksplisit tidak. Tahan antrean saat habis kuota dan tampilkan pemakaian/periode reset.
+- [ ] Buat antrean dispatch tahan restart dengan idempotency key, lease/claim atomik, pacing, quiet hours, retry terukur, dan penanganan hasil provider ambigu agar pesan tidak terkirim ganda atau kuota terlewati.
+- [ ] Catat provider message ID, status, waktu, alasan gagal yang disanitasi, dan actor yang menyetujui/mengirim. Pastikan kontak opt-out tidak dapat dikirimi lagi lewat jalur manual maupun antrean.
+
+### 6C. Transfer Manual dan Invoice
+
+- [ ] Jadikan transfer bank manual metode live utama. Buat pengaturan rekening, pemilik rekening, instruksi pembayaran, dan prefix nomor invoice; data ini belum diisi sampai Aurenco memberikan detail rekening.
+- [ ] Buat invoice dari offer yang disetujui, simpan snapshot rekening dan nilai transaksi, serta tampilkan instruksi tanpa URL checkout mock.
+- [ ] Sediakan status `unpaid`, `awaiting_verification`, `paid`, dan `void`; Owner/Admin dapat memverifikasi atau membatalkan dengan alasan dan audit trail.
+- [ ] Perubahan invoice, offer, dan pipeline lead harus atomik/idempoten. Hanya verifikasi pembayaran oleh Owner/Admin yang dapat membuat lead berstatus `won`.
+- [ ] Siapkan registry `PaymentAdapter` agar gateway lain dapat ditambahkan kemudian; tampilkan konfigurasi gateway dari UI hanya setelah adapter dan test-nya tersedia.
+
+### 6D. Pengaturan UI dan Operasional
+
+- [ ] Tambahkan pengaturan Channel untuk Gmail SMTP dan Fonnte, termasuk status konfigurasi, test, kuota bulanan, status webhook, masking secret, dan instruksi konfigurasi yang aman.
+- [ ] Tambahkan pengaturan **AI Provider & API Key (`/dash/ai`)**: model `AiConfig` (DB-first terenkripsi AES-256-GCM + fallback `.env` `LLM_*` + fallback deterministik), preset provider (**OpenAI**, **OpenRouter**, **Groq**, **Gemini OpenAI-compat**, **Ollama/Local**, **Custom OpenAI-compat**), API key masked + tombol "Ganti key", `model`, `baseUrl` (proteksi SSRF), `temperature`, indikator sumber aktif (`Database` / `.env` / `Nonaktif`), tombol **Test Koneksi AI**, RBAC Owner/Admin, dan link menu `AI` di `DashShell.tsx`.
+- [ ] Tambahkan pengaturan pembayaran untuk transfer manual/rekening, daftar invoice, dan tindakan verifikasi lunas. Provider lain yang terdaftar muncul pada halaman yang sama.
+- [ ] Tambahkan navigasi dan tampilan status antrean Outbox (`queued`, `paused_quiet_hours`, `failed`) dengan aksi retry yang aman.
+- [ ] Semua layar memiliki loading, empty, error, akses keyboard, dan tampilan mobile yang layak. Hanya Owner/Admin dapat mengubah integrasi atau status lunas.
+- [ ] Tambahkan health check PostgreSQL/config wajib, structured log dengan redaksi, seed production tanpa password default, Docker/deploy, backup/restore, dan runbook rotasi secret.
+
+### 6E. Pengujian dan Kriteria Siap Pilot
+
+- [x] Verifikasi dev tahap 1 pada PostgreSQL terisolasi. Lima migrasi lulus tanpa perbedaan skema, typecheck lulus, dan 83/83 tes lulus dengan PostgreSQL serta mock SMTP/HTTP lokal.
+- [ ] Unit test enkripsi/masking, Gmail SMTP mock, Fonnte mock, resolusi `AiConfig` (DB → `.env` → deterministik) & proteksi SSRF, webhook valid/tidak valid, opt-out, cap bulanan, reset periode Jakarta, dan concurrent quota reservation.
+- [ ] Test antrean untuk pacing, quiet hours, restart/lease, retry, idempotency, serta respons provider ambigu.
+- [ ] Test invoice untuk permission, transisi status, audit trail, pembayaran berulang, dan konsistensi invoice/offer/lead.
+- [ ] Jalankan build image produksi, uji jalur baseline serta migrasi pada database kosong dan salinan data, lalu lakukan smoke test deploy dan restore sebelum pilot. Tahap ini ditunda selama persiapan di dev.
+- [ ] Pilot belum dinyatakan siap sampai kredensial Gmail/Fonnte dan detail rekening resmi diinput, test email dan WhatsApp berhasil, kuota terverifikasi, flow transfer diuji, deployment serta restore backup berhasil.
+
+### 6F. Backlog Setelah Pilot
+
+- [ ] Provider tambahan (WhatsApp Cloud API, Telegram, Webchat, Midtrans, Xendit, Stripe) setelah implementasi adapter masing-masing.
+- [ ] Lead prospection (crawler website / Google Places) dengan pemeriksaan izin dan kebijakan provider.
+- [ ] Knowledge Base + `pgvector` RAG untuk grounding Dealing Brain.

@@ -35,10 +35,13 @@ export interface AuthSession {
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
+export type AuthEmailDelivery = "sent" | "failed" | "unconfigured";
+
 export interface AuthResult {
   ok: boolean;
   error?: string;
   debugToken?: string;
+  delivery?: AuthEmailDelivery;
 }
 
 interface AuthContextValue {
@@ -73,6 +76,12 @@ function errorMessage(data: Record<string, unknown>, fallback: string) {
 
 function debugTokenFrom(data: Record<string, unknown>) {
   return typeof data.debugToken === "string" ? data.debugToken : undefined;
+}
+
+function deliveryFrom(data: Record<string, unknown>): AuthEmailDelivery | undefined {
+  const value = data.delivery;
+  if (value === "sent" || value === "failed" || value === "unconfigured") return value;
+  return undefined;
 }
 
 /**
@@ -172,7 +181,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         const data = await readJson(res);
         if (!res.ok) return { ok: false, error: errorMessage(data, fallback) };
-        return { ok: true, debugToken: debugTokenFrom(data) };
+        return {
+          ok: true,
+          debugToken: debugTokenFrom(data),
+          delivery: deliveryFrom(data),
+        };
       } catch {
         return { ok: false, error: "Tidak dapat terhubung ke server. Coba lagi." };
       }

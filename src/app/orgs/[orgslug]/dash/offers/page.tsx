@@ -2,16 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import {
   Check,
-  Copy,
-  ExternalLink,
   FileText,
   Plus,
-  RefreshCw,
+  ReceiptText,
   TimerOff,
-  Wallet,
 } from "lucide-react";
 import { apiFetch, useAuth } from "@/components/Contexts/AuthContext";
 import {
@@ -43,15 +40,21 @@ interface ProductRow {
   active: boolean;
 }
 
+interface InvoiceSummary {
+  id: string;
+  number: string;
+  status: string;
+}
+
 interface OfferRow {
   id: string;
   offeredPrice: number;
   discountPct: number;
-  paymentUrl: string | null;
   status: string;
   createdAt: string;
   product: { name: string; currency: string };
   lead: { id?: string; name: string };
+  invoices?: InvoiceSummary[];
 }
 
 const STATUS_STYLES: Record<string, string> = {
@@ -68,6 +71,13 @@ const STATUS_LABELS: Record<string, string> = {
   expired: "Kedaluwarsa",
 };
 
+const INVOICE_STATUS_LABELS: Record<string, string> = {
+  unpaid: "Belum dibayar",
+  awaiting_verification: "Menunggu verifikasi",
+  paid: "Lunas",
+  void: "Dibatalkan",
+};
+
 function initials(name: string) {
   return name
     .split(/\s+/)
@@ -81,12 +91,12 @@ export default function OffersPage() {
   const params = useParams<{ orgslug: string }>();
   const orgslug = params.orgslug;
   const pathname = usePathname();
+  const router = useRouter();
   const base = dashBasePath(pathname, orgslug);
   const { session } = useAuth();
   const membership = session?.workspaces.find((w) => w.slug === orgslug);
   const role = membership?.role ?? "viewer";
   const canEdit = role !== "viewer";
-  const canSimulate = role === "owner" || role === "admin";
 
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [offers, setOffers] = useState<OfferRow[]>([]);
@@ -101,7 +111,6 @@ export default function OffersPage() {
   const [productId, setProductId] = useState("");
   const [leadName, setLeadName] = useState("");
   const [discount, setDiscount] = useState(0);
-  const [createPaymentLink, setCreatePaymentLink] = useState(true);
   const [offerError, setOfferError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -175,7 +184,6 @@ export default function OffersPage() {
     );
     setLeadName("");
     setDiscount(0);
-    setCreatePaymentLink(true);
     setOfferError(null);
     setModalOpen(true);
   }
@@ -193,7 +201,6 @@ export default function OffersPage() {
           productId: selectedProduct.id,
           leadName: leadName.trim() || "Prospek",
           requestedDiscountPct: discount,
-          createPaymentLink,
         }),
       });
       if (!res.ok) {
@@ -210,10 +217,7 @@ export default function OffersPage() {
     }
   }
 
-  async function runOfferAction(
-    offer: OfferRow,
-    action: "approve" | "expire" | "regenerate_payment_link" | "simulate_payment"
-  ) {
+  async function runOfferAction(offer: OfferRow, action: "approve" | "expire") {
     if (acting) return;
     setActionError(null);
     setNotice(null);
@@ -229,11 +233,8 @@ export default function OffersPage() {
         return;
       }
       const messages: Record<typeof action, string> = {
-        approve: "Penawaran disetujui dan link pembayaran siap.",
+        approve: "Penawaran disetujui. Buat invoice transfer manual untuk menagih pelanggan.",
         expire: "Penawaran ditandai kedaluwarsa.",
-        regenerate_payment_link: "Link pembayaran berhasil dibuat ulang.",
-        simulate_payment:
-          "Pembayaran mock diterima. Penawaran berstatus Lunas dan lead otomatis Menang.",
       };
       setNotice(messages[action]);
       await loadData();
@@ -244,13 +245,35 @@ export default function OffersPage() {
     }
   }
 
-  async function copyPaymentLink(offer: OfferRow) {
-    if (!offer.paymentUrl) return;
+  async function createInvoice(offer: OfferRow) {
+    if (acting) return;
+    setActionError(null);
+    setNotice(null);
+    setActing(`${offer.id}:invoice`);
     try {
-      await navigator.clipboard.writeText(offer.paymentUrl);
-      setNotice(`Link pembayaran ${offer.lead.name} disalin ke clipboard.`);
+      const res = await apiFetch(`/api/orgs/${orgslug}/invoices`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ offerId: offer.id }),
+      });
+      if (!res.ok) {
+        setActionError(await apiError(res, "Gagal membuat invoice."));
+        return;
+      }
+      const data = (await res.json()) as {
+        invoice: { id: string; number: string };
+        reused: boolean;
+      };
+      setNotice(
+        data.reused
+          ? `Invoice ${data.invoice.number} sudah ada dan dibuka di menu Pembayaran.`
+          : `Invoice ${data.invoice.number} berhasil dibuat. Lanjutkan verifikasi di menu Pembayaran.`
+      );
+      router.push(`${base}/payments`);
     } catch {
-      setActionError("Browser menolak akses clipboard. Buka link untuk menyalin manual.");
+      setActionError("Tidak dapat terhubung ke server. Coba lagi.");
+    } finally {
+      setActing(null);
     }
   }
 
@@ -266,8 +289,8 @@ export default function OffersPage() {
           </h1>
           <p className="mt-1.5 max-w-[64ch] text-[14px] leading-relaxed text-[#52525B]">
             Setiap DealOffer tervalidasi terhadap harga dasar, harga lantai, dan batas
-            diskon produk. Setujui penawaran, salin link bayar, lalu uji pelunasan lewat
-            simulasi webhook mock.
+            diskon produk. Setujui penawaran lalu terbitkan invoice transfer bank manual;
+            verifikasi pelunasan dilakukan Owner/Admin di menu Pembayaran.
           </p>
         </div>
         {canEdit ? (
@@ -289,15 +312,19 @@ export default function OffersPage() {
         >
           Peran Viewer hanya dapat melihat daftar penawaran.
         </Alert>
-      ) : !canSimulate ? (
+      ) : (
         <Alert
           tone="info"
           className="rounded-[16px] border-transparent bg-[#F4F4F5] text-[#09090B]"
         >
-          Aksi <strong>Simulasi Bayar</strong> hanya tersedia untuk Owner atau Admin.
-          Anda tetap dapat membuat, menyetujui, dan kedaluwarsakan penawaran.
+          Pembayaran memakai transfer bank manual. Verifikasi lunas dan pembatalan invoice
+          hanya dapat dilakukan Owner atau Admin di menu{" "}
+          <Link href={`${base}/payments`} className="font-semibold underline underline-offset-4">
+            Pembayaran
+          </Link>
+          .
         </Alert>
-      ) : null}
+      )}
 
       {notice ? (
         <Alert
@@ -393,11 +420,11 @@ export default function OffersPage() {
         <ul className="space-y-3">
           {offers.map((offer, index) => {
             const busyFor = (action: string) => acting === `${offer.id}:${action}`;
+            const activeInvoice = offer.invoices?.[0] ?? null;
             const canApprove = offer.status === "pending";
-            const canRegenerate = offer.status === "pending" || offer.status === "approved";
-            const canExpire = offer.status === "pending" || offer.status === "approved";
-            const canPay =
-              offer.status === "approved" || offer.status === "paid";
+            const canExpire =
+              (offer.status === "pending" || offer.status === "approved") && !activeInvoice;
+            const canCreateInvoice = offer.status === "approved" && !activeInvoice;
             const isMist = index % 2 === 1;
             return (
               <li key={offer.id}>
@@ -450,19 +477,17 @@ export default function OffersPage() {
                         </div>
                         <div>
                           <dt className="text-[10px] font-semibold tracking-[0.1em] text-[#6B7280] uppercase">
-                            Link pembayaran
+                            Invoice manual
                           </dt>
                           <dd className="mt-0.5">
-                            {offer.paymentUrl ? (
-                              <a
-                                href={offer.paymentUrl}
-                                target="_blank"
-                                rel="noreferrer"
+                            {activeInvoice ? (
+                              <Link
+                                href={`${base}/payments`}
                                 className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#09090B] underline decoration-black/20 underline-offset-4 hover:decoration-[#09090B]"
                               >
-                                Buka checkout
-                                <ExternalLink size={12} aria-hidden="true" />
-                              </a>
+                                {activeInvoice.number} ·{" "}
+                                {INVOICE_STATUS_LABELS[activeInvoice.status] ?? activeInvoice.status}
+                              </Link>
                             ) : (
                               <span className="text-[12.5px] text-[#6B7280]">Belum ada</span>
                             )}
@@ -483,47 +508,25 @@ export default function OffersPage() {
                               {busyFor("approve") ? "Menyetujui…" : "Approve"}
                             </button>
                           ) : null}
-                          {offer.paymentUrl ? (
-                            <button
-                              type="button"
-                              onClick={() => void copyPaymentLink(offer)}
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6]"
-                            >
-                              <Copy size={13} aria-hidden="true" />
-                              Salin Link
-                            </button>
-                          ) : null}
-                          {canRegenerate ? (
+                          {canCreateInvoice ? (
                             <button
                               type="button"
                               disabled={Boolean(acting)}
-                              onClick={() =>
-                                void runOfferAction(offer, "regenerate_payment_link")
-                              }
-                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6] disabled:opacity-50"
-                            >
-                              <RefreshCw
-                                size={13}
-                                aria-hidden="true"
-                                className={cn(
-                                  busyFor("regenerate_payment_link") && "animate-spin"
-                                )}
-                              />
-                              {offer.paymentUrl ? "Perbarui link" : "Buat link"}
-                            </button>
-                          ) : null}
-                          {canSimulate && canPay ? (
-                            <button
-                              type="button"
-                              disabled={Boolean(acting)}
-                              onClick={() => void runOfferAction(offer, "simulate_payment")}
+                              onClick={() => void createInvoice(offer)}
                               className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#2563EB] px-3.5 text-[12px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50"
                             >
-                              <Wallet size={13} aria-hidden="true" />
-                              {busyFor("simulate_payment")
-                                ? "Memproses webhook…"
-                                : "Simulasi Bayar (Webhook)"}
+                              <ReceiptText size={13} aria-hidden="true" />
+                              {busyFor("invoice") ? "Membuat invoice…" : "Buat invoice"}
                             </button>
+                          ) : null}
+                          {activeInvoice ? (
+                            <Link
+                              href={`${base}/payments`}
+                              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-[12px] font-semibold text-[#09090B] shadow-[0_1px_0_rgba(9,9,11,0.06)] transition-colors hover:bg-[#F1F4F6]"
+                            >
+                              <ReceiptText size={13} aria-hidden="true" />
+                              Lihat invoice
+                            </Link>
                           ) : null}
                           {canExpire ? (
                             <button
@@ -673,20 +676,10 @@ export default function OffersPage() {
             </Alert>
           ) : null}
 
-          <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#374151]">
-            <input
-              type="checkbox"
-              checked={createPaymentLink}
-              onChange={(e) => setCreatePaymentLink(e.target.checked)}
-              className="accent-[#09090B] mt-0.5 h-4 w-4 shrink-0 rounded border-[#CBD5E1]"
-            />
-            <span>
-              Buat link pembayaran mock
-              <span className="mt-0.5 block text-[12px] text-[#52525B]">
-                Menghasilkan URL checkout lokal lewat MockPaymentAdapter.
-              </span>
-            </span>
-          </label>
+          <p className="rounded-[14px] bg-[#F4F4F5] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#52525B]">
+            Setelah penawaran disetujui, terbitkan invoice transfer bank manual dari daftar
+            penawaran. Pastikan rekening sudah diatur di menu Pembayaran.
+          </p>
         </form>
       </Modal>
     </div>

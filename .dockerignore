@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+backups
+ui-baru.webp
+asset-dev
+.taste-skill
+.agents
+.codex
+.aws

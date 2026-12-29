@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth, type AuthEmailDelivery } from "@/components/Contexts/AuthContext";
 import { Alert, Button, Field, Input, Spinner } from "@/components/ui";
 
 function MagicContent() {
@@ -17,6 +17,7 @@ function MagicContent() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [debugToken, setDebugToken] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<AuthEmailDelivery | undefined>(undefined);
   const [redeeming, setRedeeming] = useState(Boolean(token));
   const ran = useRef(false);
 
@@ -46,6 +47,7 @@ function MagicContent() {
       return;
     }
     setDebugToken(result.debugToken ?? null);
+    setDelivery(result.delivery);
     setSent(true);
   }
 
@@ -81,10 +83,18 @@ function MagicContent() {
 
       {sent ? (
         <div className="mt-7 space-y-4">
-          <Alert tone="success">
-            Jika email terdaftar, tautan masuk sudah dibuat. Periksa kotak masuk
-            Anda.
-          </Alert>
+          {delivery && delivery !== "sent" ? (
+            <Alert tone="warning">
+              Tautan masuk belum terkirim lewat email karena layanan email belum
+              dikonfigurasi, nonaktif, atau gagal. Hubungi Owner/Admin workspace untuk
+              memeriksa Gmail SMTP di menu Channel.
+            </Alert>
+          ) : (
+            <Alert tone="success">
+              Jika email terdaftar, tautan masuk sudah dikirim. Periksa kotak masuk
+              Anda.
+            </Alert>
+          )}
           {debugToken ? (
             <Alert tone="info">
               Lingkungan dev:{" "}

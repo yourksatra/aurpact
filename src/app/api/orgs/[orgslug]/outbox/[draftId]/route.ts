@@ -1,31 +1,56 @@
 import { prisma } from "@/lib/db";
-import { MockChannelAdapter } from "@/lib/adapters/channel";
+import { enqueueDraftSend } from "@/lib/dispatch/jobs";
 import { canUpdateDraft, draftAction, isEditedDraft } from "@/lib/dealing/outbox";
 import { CatalogError, workspaceApi } from "@/lib/dealing/workspace-api";
 import type { Prisma } from "@prisma/client";
 
 type Context = { params: Promise<{ orgslug: string; draftId: string }> };
-const include = { lead: true, offer: { include: { product: true } } } as const;
+const include = {
+  lead: true,
+  offer: { include: { product: true } },
+  jobs: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
+} satisfies Prisma.OutboundDraftInclude;
+
+function presentDraft<T extends { jobs: unknown[]; aiBody: string | null; body: string }>(draft: T) {
+  const { jobs, ...rest } = draft;
+  return { ...rest, edited: isEditedDraft(draft), job: jobs[0] ?? null };
+}
 
 export async function GET(request: Request, context: Context) {
   const { orgslug, draftId } = await context.params;
-  return workspaceApi(request, orgslug, async workspaceId => {
+  return workspaceApi(request, orgslug, async (workspaceId) => {
     const draft = await prisma.outboundDraft.findUniqueOrThrow({
-      where: { id: draftId, lead: { workspaceId } }, include,
+      where: { id: draftId, lead: { workspaceId } },
+      include,
     });
-    return Response.json({ draft: { ...draft, edited: isEditedDraft(draft) } });
+    return Response.json({ draft: presentDraft(draft) });
   });
 }
 
 export async function PATCH(request: Request, context: Context) {
   const { orgslug, draftId } = await context.params;
-  return workspaceApi(request, orgslug, async workspaceId => {
+  return workspaceApi(request, orgslug, async (workspaceId, actorUserId) => {
     const input = draftAction.parse(await request.json());
-    const draft = await prisma.$transaction(async tx => {
+    const result = await prisma.$transaction(async (tx) => {
       const where = { id: draftId, lead: { workspaceId } };
       const current = await tx.outboundDraft.findUniqueOrThrow({ where, include });
       if (!canUpdateDraft(current.status, input.action)) {
         throw new CatalogError(409, "Aksi tidak sesuai dengan status draf.");
+      }
+
+      if (input.action === "send") {
+        if (!current.lead.contact.trim() || !current.body.trim()) {
+          throw new CatalogError(422, "Kontak prospek dan isi draf wajib tersedia.");
+        }
+        if (current.lead.optedOut) {
+          throw new CatalogError(409, "Kontak telah opt-out dan tidak dapat dikirimi pesan lagi.");
+        }
+        const job = await enqueueDraftSend(tx, {
+          workspaceId,
+          draftId,
+          actorUserId,
+        });
+        return { draft: current, job };
       }
 
       let data: Prisma.OutboundDraftUpdateInput;
@@ -39,27 +64,13 @@ export async function PATCH(request: Request, context: Context) {
         case "reject":
           data = { status: "rejected", approvedAt: null };
           break;
-        case "send": {
-          if (!current.lead.contact.trim() || !current.body.trim()) {
-            throw new CatalogError(422, "Kontak prospek dan isi draf wajib tersedia.");
-          }
-          // The mock has no external side effect. A live adapter needs a durable
-          // dispatch queue with an idempotency key before it can replace this call.
-          const result = await new MockChannelAdapter().send({
-            to: current.lead.contact,
-            body: current.body,
-            metadata: { draftId },
-          });
-          const sentAt = new Date(result.sentAt);
-          await tx.conversationMessage.create({
-            data: { leadId: current.leadId, body: current.body, stage: current.stage, direction: "outbound", createdAt: sentAt },
-          });
-          data = { status: "sent", sentAt };
-          break;
-        }
       }
-      return tx.outboundDraft.update({ where, data, include });
+      const updated = await tx.outboundDraft.update({ where, data, include });
+      return { draft: updated, job: null };
     }, { isolationLevel: "Serializable" });
-    return Response.json({ draft: { ...draft, edited: isEditedDraft(draft) } });
+    return Response.json({
+      draft: presentDraft(result.draft),
+      job: result.job,
+    });
   });
 }

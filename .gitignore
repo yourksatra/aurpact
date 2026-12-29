@@ -9,3 +9,7 @@ dist/
 next-env.d.ts
 .DS_Store
 .taste-skill/
+
+# Backup database & env produksi
+backups/
+.env.production

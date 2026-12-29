@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Pacta by Auren — Human-Governed AI Sales & Dealing OS",
+  "description": "Pacta by Auren \u2014 Human-Governed AI Sales & Dealing OS",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,7 +14,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "worker": "tsx scripts/worker.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

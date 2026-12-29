@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useAuth } from "@/components/Contexts/AuthContext";
+import { useAuth, type AuthEmailDelivery } from "@/components/Contexts/AuthContext";
 import { Alert, Button, Field, Input } from "@/components/ui";
 
 export default function ForgotPage() {
@@ -12,6 +12,7 @@ export default function ForgotPage() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [debugToken, setDebugToken] = useState<string | null>(null);
+  const [delivery, setDelivery] = useState<AuthEmailDelivery | undefined>(undefined);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -25,6 +26,7 @@ export default function ForgotPage() {
       return;
     }
     setDebugToken(result.debugToken ?? null);
+    setDelivery(result.delivery);
     setSent(true);
   }
 
@@ -43,10 +45,18 @@ export default function ForgotPage() {
 
       {sent ? (
         <div className="mt-7 space-y-4">
-          <Alert tone="success">
-            Jika alamat email terdaftar, tautan reset sudah dibuat dan berlaku
-            selama 30 menit.
-          </Alert>
+          {delivery && delivery !== "sent" ? (
+            <Alert tone="warning">
+              Tautan reset belum terkirim lewat email karena layanan email belum
+              dikonfigurasi, nonaktif, atau gagal. Hubungi Owner/Admin workspace untuk
+              memeriksa Gmail SMTP di menu Channel.
+            </Alert>
+          ) : (
+            <Alert tone="success">
+              Jika alamat email terdaftar, tautan reset sudah dikirim dan berlaku
+              selama 30 menit.
+            </Alert>
+          )}
           {debugToken ? (
             <Alert tone="info">
               Lingkungan dev:{" "}

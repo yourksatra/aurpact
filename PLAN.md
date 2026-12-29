@@ -11,7 +11,7 @@ Aurpact memisahkan **kecerdasan negosiasi** dari **kanal komunikasi** dan **gerb
 [Owner Dashboard] ◄── HITL Outbox ◄──── Draft + DealOffer (harga terverifikasi DB)
         │
         ▼ (Approve / Edit / Reject)
-ChannelAdapter.send() ──► PaymentAdapter.createPaymentLink() ──► Webhook ──► Deal WON
+ChannelAdapter.send() ──► Invoice transfer manual ──► Verifikasi Owner/Admin ──► Deal WON
 ```
 
 ### Prinsip Desain (Diadopsi & Disaring dari Referensi)
@@ -51,19 +51,24 @@ ChannelAdapter.send() ──► PaymentAdapter.createPaymentLink() ──► Web
 - [x] **Intent Classifier Hybrid:** LLM fallback saat `classifyIntent` deterministik menghasilkan `"other"`.
 - [x] **API & UI `DealOffer` + Simulator DB-Backed:** Pembuatan `DealOffer` tervalidasi guardrail dan simulator workspace yang membaca produk nyata dari PostgreSQL.
 
-### Phase 2 — Owner Outbox & Pipeline Dashboard
-- [ ] Outbox Review UI (`Approve`, `Edit`, `Reject`, diff tracking `aiBody` vs `body`).
-- [ ] Pipeline Board / Table (`new -> contacted -> qualifying -> negotiating -> proposal_sent -> payment_pending -> won | lost`).
-- [ ] Audit trail percakapan penuh per lead (inbound + outbound + catatan internal).
+### Phase 2 — Owner Outbox & Pipeline Dashboard (Selesai)
+- [x] Outbox review (`Approve`, `Edit`, `Reject`, diff `aiBody` vs `body`) dan pengiriman mock.
+- [x] Pipeline leads, impor CSV, riwayat percakapan, dan catatan internal.
+- [x] Dashboard summary, pengelolaan anggota, workspace, dan profil.
+- [x] Mock offer/payment flow untuk pengujian lokal. Belum mewakili pembayaran nyata.
 
-### Phase 3 — Live Channel, Payment Adapters & Multi-Tenant Prep
-- [ ] Implementasi `ChannelAdapter` pilihan (WhatsApp / Email) + pacing, quiet hours, dan `STOP` opt-out.
-- [ ] Implementasi `PaymentAdapter` pilihan (Midtrans / Xendit / Stripe) + webhook verifikasi tanda tangan untuk auto-mark `won`.
-- [ ] Aktivasi penuh mode `multi` + Hub (`/home`, `/new`, `/organizations`) + Platform Superadmin (`/admin/*`).
+### Phase 3 — Operasional Live Aurenco (Belum selesai)
+- [ ] Gmail SMTP untuk email autentikasi dan pesan email ke lead.
+- [ ] Fonnte untuk WhatsApp, dengan batas internal 1.000 pesan per workspace per bulan kalender Asia/Jakarta.
+- [ ] Invoice transfer bank manual sebagai metode pembayaran utama; pembayaran hanya berstatus lunas setelah diverifikasi Owner/Admin.
+- [ ] Pengaturan workspace untuk channel dan pembayaran, dengan secret terenkripsi, antrean tahan-gagal, opt-out, pacing, quiet hours, dan audit trail.
+- [ ] Migrasi database terkelola, deployment, backup/restore, health check, dan observability.
+- [ ] Provider tambahan (misalnya WhatsApp Cloud API atau gateway pembayaran lain) dapat ditambahkan melalui adapter registry. Provider baru memerlukan adapter dan pengujian satu kali; setelah tersedia di aplikasi, kredensial dan pilihan provider dikelola dari pengaturan tanpa perubahan kode per workspace.
+- [ ] Mode multi-tenant dan hub SaaS tetap ditunda sampai operasional internal stabil.
 
-### Phase 4 — Lead Acquisition & Knowledge Memory
-- [ ] Impor CSV/API dan modul sumber prospek (crawler website / Google Places / Maps adapter).
-- [ ] Knowledge Base + `pgvector` untuk pencarian FAQ/studi kasus dan penyesuaian gaya bahasa owner.
+### Phase 4 — Lead Acquisition & Knowledge Memory (Backlog)
+- [ ] Sumber prospek crawler/Google Places dengan validasi kebijakan, izin, dan rate limit.
+- [ ] Knowledge Base + `pgvector` untuk pencarian FAQ/studi kasus dan grounding Dealing Brain.
 
 ---
 
@@ -215,3 +220,106 @@ Dependensi dasar (`lucide-react`, `zod`, `jose`, `clsx`, `tailwind-merge`, `reac
 - Typecheck, `npm test`, hitungan individual 34/34, build produksi Webpack, dan `git diff --check` lulus.
 - Referensi Nullify dibuka langsung di Chromium pada 1440, 768, dan 390 px, lalu ditinjau saat gulir turun dan kembali ke atas. Monitor 16:9 Simulator dan CTA dipotong di sisi kanan pada desktop, sedangkan Outbox dipotong di kiri. Di tablet, monitor Simulator dan Outbox bergeser hingga sebagian kecil terlihat. Di ponsel di bawah 768 px, monitor tampil utuh di bawah kontrol dan bergerak vertikal saat digulir. Mode reduced motion menampilkan teks dan monitor berurutan. Menu bar mock menampilkan tanggal utuh. Kaki monitor memakai penyangga logam dan alas dengan lebar proporsional.
 - Chromium pada build produksi lulus di 1440, 768, 390, dan 320 px. Delapan bagian bergerak mengikuti posisi gulir saat turun dan kembali ke atas. Mode reduced motion, tanggal, rasio layar, interaksi demo, navigasi, dan tujuan WhatsApp terverifikasi. Tidak ditemukan overflow horizontal atau error runtime dan hydration.
+
+---
+
+## 7. Rencana Production Readiness (Channel, Payment Gateway, Queue & Hardening)
+
+> **Status (27 Des 2026):** aplikasi saat ini masih memakai adapter mock untuk kirim pesan dan pembayaran. Roadmap ini belum berarti integrasi produksi sudah tersedia. Go-live memerlukan implementasi di bawah, kredensial provider yang valid, rekening transfer yang benar, dan uji transaksi nyata dengan persetujuan owner.
+
+### 7.1 Channel default dan konfigurasi
+
+| Kanal | Provider default MVP | Catatan Operasional |
+| :--- | :--- | :--- |
+| **Email** | **Gmail SMTP** | Host `smtp.gmail.com`; port 465 dengan TLS atau 587 dengan STARTTLS. Gunakan kredensial SMTP yang diizinkan Google untuk akun tersebut, umumnya App Password bila tersedia. Dipakai untuk email autentikasi dan pesan email ke lead. Pengiriman memerlukan konfigurasi dan uji koneksi oleh Owner/Admin. |
+| **WhatsApp** | **Fonnte** | Fonnte menjadi adapter WhatsApp awal. Aplikasi menegakkan batas 1.000 pesan outbound per workspace untuk tiap bulan kalender `Asia/Jakarta`. Satu penerima dihitung sebagai satu pesan setelah diterima Fonnte; pesan uji ikut memakai kuota. Penolakan eksplisit provider tidak dihitung. Pengiriman ditahan setelah batas tercapai sampai periode berikutnya. |
+| **Sandbox** | **Mock** | Hanya untuk development dan test; bukan fallback diam-diam untuk kegagalan provider live. |
+
+Pemilihan provider mengikuti `Lead.channel`: email dikirim lewat provider email aktif, WhatsApp lewat provider WhatsApp aktif. Provider lain hanya ditampilkan jika adapter-nya sudah terpasang dan lolos validasi. Menambahkan provider baru membutuhkan implementasi adapter dan test satu kali; setelah dirilis, pengaktifan, kredensial, dan pemilihannya dilakukan dari pengaturan tanpa perubahan kode per workspace.
+
+**Menu Channel (`/dash/channels`):** Owner/Admin mengatur Gmail SMTP dan Fonnte, menjalankan uji koneksi/pesan, melihat status kuota Fonnte, dan menyimpan secret terenkripsi. Secret tidak pernah dikembalikan dalam bentuk plaintext.
+
+### 7.2 Pembayaran utama dan provider tambahan
+
+| Metode | Status MVP | Konfigurasi di pengaturan |
+| :--- | :--- | :--- |
+| **Transfer bank manual** | **Default dan satu-satunya metode live awal** | Rekening tujuan, pemilik rekening, instruksi pembayaran, dan prefix nomor invoice. Sistem membuat invoice, mencatat bukti/catatan pembayaran, dan menunggu verifikasi Owner/Admin sebelum menandai invoice lunas dan lead menang. Tidak membuat URL checkout palsu. |
+| **Gateway otomatis lain** | Belum aktif | Kontrak `PaymentAdapter` dan registry disiapkan untuk provider yang kelak diimplementasikan. Setelah adapter tersedia, kredensial dan pemilihan gateway diatur dari halaman yang sama. |
+| **Mock payment** | Development/test saja | Tidak pernah dipilih otomatis di production. |
+
+Pengaturan pembayaran tidak menganggap transfer manual sebagai gateway. Setiap perubahan status pembayaran harus tercatat dan idempoten; akses tandai lunas dibatasi ke Owner/Admin.
+
+### 7.2b Jawaban & Keputusan Arsitektur AI / LLM Provider (`/dash/ai`)
+
+Saat ini [client.ts](src/lib/ai/client.ts) hanya membaca `LLM_API_KEY`, `LLM_BASE_URL`, dan `LLM_MODEL` dari `.env`. Untuk produksi tanpa edit `.env`/redeploy setiap ganti provider, gunakan pola **DB-first + `.env` fallback**:
+- **Menu Manajemen AI (`/dash/ai`, RBAC `owner`/`admin`):** pilih provider preset (**OpenAI**, **OpenRouter**, **Groq** [free tier], **Gemini OpenAI-compat** [free tier], **Ollama / Local**, atau **Custom OpenAI-compatible**), isi `apiKey` (dienkripsi `AES-256-GCM` & di-mask), `model`, `baseUrl`, `temperature`, `timeoutMs`, serta tombol **Test Koneksi AI**.
+- **Fallback:** jika belum ada `AiConfig` aktif di database, `structuredReply()` otomatis jatuh kembali ke `.env` (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`), dan bila keduanya kosong tetap memakai mode deterministik (non-LLM).
+- **Model Prisma Tambahan:** `AiConfig` (`workspaceId @unique`, `provider`, `baseUrl`, `model`, `encryptedApiKey`, `enabled`, `temperature`, `timeoutMs`, `lastTestedAt`, `lastTestStatus`, `lastError`).
+- **Keamanan:** blokir SSRF pada `baseUrl` custom (tolak metadata IP `169.254.x.x` / private IP kecuali opt-in lokal untuk Ollama).
+
+### 7.3 Keamanan Kredensial & Schema Baru
+
+1. **Enkripsi at rest (`src/lib/security/secrets.ts`):** Semua token/API key/password SMTP dienkripsi dengan `AES-256-GCM` memakai `INTEGRATION_ENCRYPTION_KEY` di server. Response ke browser hanya berisi status konfigurasi/mask, tidak pernah plaintext secret. Rencanakan versi key dan prosedur rotasi.
+2. **Model Prisma Baru:**
+   - `ChannelConfig` (`workspaceId`, `providerKey` divalidasi oleh registry server, `enabled`, `isDefault`, `publicConfig Json`, `encryptedSecrets`, `lastTestedAt`, `lastTestStatus`, `lastError`). Kunci provider bukan enum Prisma agar penambahan adapter tidak memerlukan perubahan enum; registry tetap menolak provider yang belum terpasang.
+   - `PaymentConfig` dengan prinsip registry dan validasi yang sama.
+   - `OutboundJob` (`workspaceId`, `draftId`, `channelProvider`, `idempotencyKey @unique`, status antrean, jumlah percobaan, waktu jadwal/lease, hasil provider, dan error yang sudah disanitasi).
+   - `ChannelUsage` atau pencatatan pengiriman setara untuk menegakkan kuota Fonnte secara atomik dan menghitung pemakaian bulanan per workspace.
+   - `WebhookEvent` untuk deduplikasi event masuk; payload sensitif dibatasi dan memiliki kebijakan retensi.
+   - `AuditLog` (`workspaceId`, `actorUserId?`, `action`, `entityType`, `entityId`, metadata yang tidak berisi secret, `createdAt`).
+   - `Invoice` (`workspaceId`, nomor invoice unik per workspace, `offerId`, nilai/mata uang, snapshot rekening, catatan bukti, status `unpaid | awaiting_verification | paid | void`, waktu penerbitan/pelunasan, dan `verifiedById`). Invoice, offer, dan lead berpindah status dalam transaksi yang sama.
+
+### 7.4 Queue Dispatch, Pacing, Quiet Hours & Webhook Inbox
+
+- **Dispatch Worker (`src/lib/dispatch/worker.ts` + script `pnpm worker` / endpoint cron internal terproteksi secret):**
+  - Saat draft disetujui & dikirim (`send`), sistem **tidak** memanggil API eksternal secara raw di request UI, melainkan memasukkan `OutboundJob` dengan `idempotencyKey`.
+  - Worker menegakkan **pacing per jam**, **quiet hours** (`Asia/Jakarta`), dan kuota Fonnte 1.000 pesan outbound bulanan. Reservasi harus aman terhadap worker paralel; penolakan eksplisit melepas reservasi, sedangkan hasil ambigu tidak boleh dikirim ulang otomatis sebelum direkonsiliasi.
+  - Retry terukur dengan exponential backoff, lease yang pulih setelah worker crash, dead-letter state (`failed`) + tombol `Retry` manual. Hindari retry yang dapat menduplikasi pesan yang mungkin telah diterima provider.
+- **Webhook MVP:**
+  - Endpoint inbound Fonnte memvalidasi konfigurasi webhook, menyimpan event secara dedup, lalu mencatat pesan masuk dan menjalankan alur dealing yang sudah melewati guardrail.
+  - Transfer manual tidak memakai webhook pembayaran. Invoice hanya berubah menjadi lunas setelah aksi Owner/Admin yang terautentikasi dan tercatat di audit log. Webhook gateway lain ditambahkan bersama adapter gateway masing-masing.
+
+### 7.5 Email Auth Nyata, Health Check, Migrasi & Hardening Produksi
+
+1. **Auth Email Nyata (`src/lib/mail/mailer.ts`):** Verifikasi email, reset password, dan magic login mengirim lewat Gmail SMTP yang sama dengan provider email workspace. `debugToken` tidak boleh ditampilkan di production; kegagalan kirim harus dilaporkan dan dicatat dengan aman.
+2. **Health Endpoint Nyata (`/api/health`):** Cek konektivitas PostgreSQL (`SELECT 1`), status migrasi/konfigurasi wajib (`AUTH_SECRET`, `INTEGRATION_ENCRYPTION_KEY`), dan usia job tertunda di queue (return HTTP `503` jika DB down).
+3. **Database Migrations Terkelola:** Buat baseline migrasi Prisma (`prisma/migrations/*`) dan gunakan `npx prisma migrate deploy` pada release/deploy (ganti kebiasaan `db push` di produksi).
+4. **Seed & Kredensial Aman:**
+   - Pisahkan `prisma/seed.ts` (dev/demo dengan data sampel) dari `prisma/seed-production.ts` (hanya buat workspace + akun owner jika env `SEED_OWNER_EMAIL` & `SEED_OWNER_PASSWORD` diisi kuat; **tanpa password default hardcoded**).
+   - Hardening `docker-compose.yml` (dev lokal) & tambah `docker-compose.prod.yml` (env wajib tanpa password default, healthcheck DB, restart policy, backup volume) + `Dockerfile` produksi multi-stage.
+5. **Observability, Backup & Secret Rotation:** Structured JSON logger (`pino` atau wrapper ringan tanpa leak secret), script `scripts/backup-db.sh` (`pg_dump` terkompresi + jadwal cron), serta runbook rotasi `AUTH_SECRET`, `INTEGRATION_ENCRYPTION_KEY`, dan webhook secrets di `README.md`.
+
+### 7.6 Backlog terpisah (tidak memblokir pilot)
+
+- **Provider tambahan:** WhatsApp Cloud API, Telegram, webchat, dan gateway pembayaran otomatis hanya masuk backlog setelah MVP stabil; tidak diasumsikan gratis atau tersedia tanpa batas.
+- **Lead Prospection:** Crawler website / Google Maps adapter terpisah dengan pemeriksaan izin, kebijakan provider, dan rate limit.
+- **Knowledge Base & RAG (`pgvector`):** Embedding FAQ/studi kasus ke kolom `vector` untuk grounding Dealing Brain.
+
+### 7.7 Urutan Gelombang Eksekusi Production
+
+Fondasi P1 sudah disiapkan di dev. Endpoint `GET/PUT /api/orgs/[orgslug]/settings/integrations` menyimpan konfigurasi Gmail SMTP, Fonnte, dan transfer manual dengan akses Owner/Admin. Kredensial channel dienkripsi dan audit menyimpan identitas pelaku serta provider. Baseline dan migrasi konfigurasi tersedia untuk tahap verifikasi berikutnya.
+
+Image, deployment, migrasi produksi, dan uji restore disiapkan untuk tahap pilot. Verifikasi saat ini dibatasi pada pemeriksaan pengembangan.
+
+- **P1, Channel live:** Gmail SMTP + Fonnte, secret storage, uji koneksi, email autentikasi, webhook inbound/opt-out Fonnte, antrean, kuota bulanan, pacing, quiet hours, dan audit.
+- **P2, Pembayaran manual:** konfigurasi rekening, invoice, pencatatan pembayaran, verifikasi Owner/Admin, serta status konsisten invoice/offer/lead.
+- **P3, Operasional production:** migrasi Prisma terkelola, seed owner tanpa password default, health check, logging, backup/restore, deployment, serta smoke test end-to-end dengan kredensial dan rekening yang disetujui Aurenco.
+- **P4, Ekspansi:** implementasikan provider tambahan di registry dan ekspos konfigurasinya di pengaturan; jangan tampilkan provider yang adapter-nya belum tersedia.
+
+> **Kriteria siap pilot:** Gmail dan Fonnte berhasil diuji, status kuota terlihat dan batasnya dites, pesan STOP mencegah pengiriman berikutnya, invoice memakai rekening yang dikonfigurasi, verifikasi pelunasan tercatat, serta backup/restore dan deployment diuji. Checklist eksekusi ada di `TODO.md`.
+
+## 8. Draft Lanjutan Phase 3 di Dev (29 Des 2026)
+
+Target putaran ini adalah menjalankan satu alur lengkap dengan data uji Aurenco, dari pesan masuk hingga invoice lunas. Working tree sudah berisi adapter Gmail dan Fonnte, worker, webhook STOP, invoice, serta halaman Channels, Payments, dan AI. Checklist bagian 6 di TODO diperbarui per alur setelah ada hasil verifikasi.
+
+| Urutan | Pekerjaan | Kriteria selesai di dev |
+| --- | --- | --- |
+| 1 | Siapkan PostgreSQL dev terisolasi dan server mock. Terapkan migrasi pada database pengujian, lalu jalankan typecheck dan rangkaian tes. | Skema sinkron, tes bisa diulang, dan kegagalan infrastruktur tercatat terpisah dari kegagalan fitur. |
+| 2 | Uji Gmail SMTP, Fonnte, dan worker melalui pengaturan Channels dan Outbox. | Owner/Admin bisa menyimpan kredensial tiruan dan menguji koneksi. Draf butuh persetujuan sebelum dikirim. Job bertahan saat worker dimulai ulang. Hasil ambigu perlu rekonsiliasi sebelum retry. |
+| 3 | Uji webhook, opt-out, pacing, quiet hours, dan kuota WhatsApp. | Webhook berulang diproses sekali. STOP membatalkan job yang belum terkirim. Pada batas 1.000 pesan per bulan Jakarta, pesan berikutnya tertahan. Pesan uji yang diterima provider ikut dihitung. |
+| 4 | Uji satu penawaran hingga invoice transfer manual lunas. | Invoice menyimpan snapshot rekening dan nominal. Operator bisa mengajukan bukti. Verifikasi Owner/Admin mengubah invoice, offer, dan lead secara atomik. Permintaan berulang menghasilkan satu pelunasan dan satu audit verifikasi. |
+| 5 | Uji pengaturan AI, email autentikasi, serta pengaturan Channels dan Payments melalui browser. | Pergantian sumber AI DB → env → deterministik bisa diverifikasi. Secret dan token absen dari respons pengaturan serta log. Jalur verifikasi email, reset, dan magic link selesai lewat SMTP mock. Cek akses Owner/Admin dan Operator, status gagal, serta tampilan 360 × 800. |
+
+**Tahap 1 selesai (29 Des 2026).** PostgreSQL lokal dapat diakses dan kelima migrasi berhasil diterapkan pada database kosong terisolasi `aurpact_test_1798521590140`. Prisma melaporkan skema mutakhir dan `migrate diff` kosong. Typecheck serta 83/83 tes lulus, termasuk tes yang memakai PostgreSQL dan server mock SMTP/HTTP lokal.
+
+Tahap 2–3 memakai database pengujian dan mock lokal. Uji invoice serta pengaturan AI dapat berjalan paralel setelah database dev tersedia. Image, deployment, migrasi produksi, restore, dan transaksi provider nyata masuk tahap pilot.

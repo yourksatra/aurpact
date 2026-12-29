@@ -5,22 +5,37 @@ import { buildSimulatorDraft, classifyIntent, nextConversationStage, validateOff
 
 const intentResponse = z.object({ intent: z.enum(["interested", "price", "objection", "close", "not_now", "question", "opt_out", "other"]) });
 
-export async function classifyIntentWithFallback(message: string) {
+export async function classifyIntentWithFallback(message: string, workspaceId?: string) {
   const intent = classifyIntent(message);
   if (intent !== "other") return intent;
-  const reply = await structuredReply("Classify this sales message. Return JSON with intent from: interested, price, objection, close, not_now, question, opt_out, other.", message, intentResponse);
+  const reply = await structuredReply(
+    "Classify this sales message. Return JSON with intent from: interested, price, objection, close, not_now, question, opt_out, other.",
+    message,
+    intentResponse,
+    { workspaceId }
+  );
   return reply?.intent ?? "other";
 }
 
-export async function generateDealReply(product: CatalogProduct, leadName: string, current: ConversationStage, message: string, discount: number) {
-  const intent = await classifyIntentWithFallback(message);
+export async function generateDealReply(
+  product: CatalogProduct,
+  leadName: string,
+  current: ConversationStage,
+  message: string,
+  discount: number,
+  workspaceId?: string
+) {
+  const intent = await classifyIntentWithFallback(message, workspaceId);
   const stage = nextConversationStage(current, intent);
   const draft = buildSimulatorDraft({ product, leadName, stage, intent, requestedDiscountPct: discount });
   let claims: string[] = [];
   if (["question", "other", "interested"].includes(intent)) {
-    const suggested = await structuredReply("Select at most two relevant exact catalog facts. Return JSON {claims: string[]}. Do not rewrite facts.", {
-      message, description: product.description, facts: product.verifiedFacts,
-    }, z.object({ claims: z.array(z.string().max(4000)).max(2) }));
+    const suggested = await structuredReply(
+      "Select at most two relevant exact catalog facts. Return JSON {claims: string[]}. Do not rewrite facts.",
+      { message, description: product.description, facts: product.verifiedFacts },
+      z.object({ claims: z.array(z.string().max(4000)).max(2) }),
+      { workspaceId }
+    );
     claims = suggested?.claims ?? (product.verifiedFacts.length ? product.verifiedFacts.slice(0, 1) : [product.description]);
   }
   const priceCheck = validateOfferPrice(product, discount);
